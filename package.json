@@ -2,6 +2,7 @@
   "name": "ui-snippet",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@12.11.2",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -9,7 +10,7 @@
     "lint": "next lint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "lint-staged": "prettier --write --ignore-unknown",
-    "prepare": "npx husky install"
+    "prepare": "husky"
   },
   "dependencies": {
     "@number-flow/react": "^0.5.8",
@@ -33,6 +34,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.2.1",
+    "husky": "^9.1.7",
     "lint-staged": "^15.5.0",
     "prettier": "^3.5.3",
     "prettier-plugin-sort-imports": "^1.8.6",

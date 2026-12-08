@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { Dialog } from 'radix-ui';
 import { X } from 'lucide-react';

@@ -16,7 +16,7 @@
     "@radix-ui/react-visually-hidden": "^1.2.15",
     "clsx": "^2.1.1",
     "input-otp": "^1.5.0",
-    "lucide-react": "^0.479.0",
+    "lucide-react": "^1.88.0",
     "motion": "^12.43.0",
     "next": "15.5.29",
     "radix-ui": "^1.8.3",

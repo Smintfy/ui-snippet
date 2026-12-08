@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, MotionConfig, AnimatePresence } from 'motion/react';
+import { motion, MotionConfig, AnimatePresence, useIsPresent } from 'motion/react';
 import { useMemo, useRef, useState } from 'react';
 import useMeasure from '@/hooks/use-measure';
 import { cn } from '@/lib/utils';
@@ -42,6 +42,44 @@ const SecondaryButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> =
     >
       {children}
     </button>
+  );
+};
+
+const BackButton = ({ onClick }: { onClick: () => void }) => {
+  // AnimatePresence keeps the button mounted while it animates out. Disable it so the fading button can't be clicked.
+  const isPresent = useIsPresent();
+
+  return (
+    <SecondaryButton aria-label="Go to previous step" disabled={!isPresent} onClick={onClick}>
+      <span>Back</span>
+    </SecondaryButton>
+  );
+};
+
+const stepCount = 3;
+
+const Stepper = ({ step }: { step: number }) => {
+  return (
+    <div
+      role="progressbar"
+      aria-label="Onboarding"
+      aria-valuemin={1}
+      aria-valuemax={stepCount}
+      aria-valuenow={step + 1}
+      aria-valuetext={`Step ${step + 1} of ${stepCount}`}
+      // 29px is the card's p-1, the white card's border, and its p-6, so the left edge lines up with the title.
+      className="flex items-center gap-1 self-start pl-[29px]"
+    >
+      {Array.from({ length: stepCount }, (_, index) => (
+        <span
+          key={index}
+          className={cn(
+            'h-1.5 rounded-full transition-[width,background-color] duration-300',
+            index === step ? 'w-4 bg-indigo-600' : 'w-1.5 bg-neutral-200',
+          )}
+        />
+      ))}
+    </div>
   );
 };
 
@@ -137,53 +175,80 @@ export function MultiStep() {
     }),
   };
 
+  const backVariants = {
+    initial: (custom: number) => ({
+      x: 5 * custom,
+      filter: 'blur(2.5px)',
+      opacity: 0,
+    }),
+    animate: () => ({
+      x: 0,
+      filter: 'blur(0)',
+      opacity: 1,
+    }),
+    exit: (custom: number) => ({
+      x: -5 * custom,
+      filter: 'blur(2.5px)',
+      opacity: 0,
+    }),
+  };
+
   return (
-    <div className="flex h-[400px] items-center">
+    <div className="flex h-[400px] items-start">
       <MotionConfig transition={{ type: 'spring', bounce: 0, duration: 0.3 }}>
-        <motion.div
-          animate={{ height }}
-          className={cn(
-            'relative flex w-full max-w-[460px] flex-col overflow-hidden rounded-2xl bg-neutral-50 will-change-transform',
-            'shadow-[0px_0px_0px_1px_rgba(0,0,0,0.10),0px_12px_24px_-6px_rgba(51,51,51,0.03),0px_8px_16px_-4px_rgba(51,51,51,0.03),0px_4px_8px_-2px_rgba(51,51,51,0.03),0px_2px_4px_-0.5px_rgba(51,51,51,0.03)]',
-          )}
-        >
-          <div ref={ref} className="h-fit w-full">
+        <div className="flex w-full max-w-[460px] flex-col gap-3">
+          <Stepper step={currentStep} />
+          <div
+            className={cn(
+              'relative flex w-full max-w-[460px] flex-col overflow-hidden rounded-2xl bg-neutral-50 will-change-transform',
+              'shadow-[0px_0px_0px_1px_rgba(0,0,0,0.10),0px_12px_24px_-6px_rgba(51,51,51,0.03),0px_8px_16px_-4px_rgba(51,51,51,0.03),0px_4px_8px_-2px_rgba(51,51,51,0.03),0px_2px_4px_-0.5px_rgba(51,51,51,0.03)]',
+            )}
+          >
             <div className="p-1">
+              {/* Only this height animates. The footer and the outer card follow it in normal flow, so they move together. */}
               <motion.div
-                layout
-                className="border-primary/10 mb-4 overflow-hidden rounded-xl border bg-white p-6"
+                animate={{ height: height || 'auto' }}
+                className="border-primary/10 mb-4 box-content overflow-hidden rounded-xl border bg-white"
               >
-                <AnimatePresence mode="popLayout" initial={false} custom={clickDirection}>
-                  <motion.div
-                    key={currentStep}
-                    variants={variants}
-                    initial="initial"
-                    animate="animate"
-                    exit="exit"
-                    custom={clickDirection}
-                    className="flex flex-col gap-6"
-                  >
-                    {steps}
-                  </motion.div>
-                </AnimatePresence>
+                <div ref={ref} className="relative p-6">
+                  <AnimatePresence mode="popLayout" initial={false} custom={clickDirection}>
+                    <motion.div
+                      key={currentStep}
+                      variants={variants}
+                      initial="initial"
+                      animate="animate"
+                      exit="exit"
+                      custom={clickDirection}
+                      className="flex flex-col gap-6"
+                    >
+                      {steps}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
               </motion.div>
-              <motion.div layout className="mb-3 flex justify-between px-2">
-                <SecondaryButton
-                  aria-label="Go to previous step"
-                  className="disabled:invisible disabled:cursor-not-allowed"
-                  disabled={currentStep === 0}
-                  onClick={() => {
-                    if (currentStep === 0) {
-                      return;
-                    }
-                    setCurrentStep((prev) => prev - 1);
-                    setClickDirection(-1);
-                  }}
-                >
-                  <span>Back</span>
-                </SecondaryButton>
+              <div className="mb-3 flex px-2">
+                <AnimatePresence initial={false} custom={clickDirection}>
+                  {currentStep > 0 && (
+                    <motion.div
+                      key="back"
+                      variants={backVariants}
+                      initial="initial"
+                      animate="animate"
+                      exit="exit"
+                      custom={clickDirection}
+                    >
+                      <BackButton
+                        onClick={() => {
+                          setCurrentStep((prev) => prev - 1);
+                          setClickDirection(-1);
+                        }}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
                 <PrimaryButton
                   aria-label="Go to next step"
+                  className="ml-auto"
                   onClick={() => {
                     if (currentStep === 2) {
                       toast.message('Onboarding completed', {
@@ -198,10 +263,10 @@ export function MultiStep() {
                 >
                   <span>{currentStep === 2 ? 'Complete' : 'Continue'}</span>
                 </PrimaryButton>
-              </motion.div>
+              </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       </MotionConfig>
     </div>
   );

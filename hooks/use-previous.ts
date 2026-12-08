@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useState } from 'react';
 
 export function usePrevious<T>(value: T): T | undefined {
-  const ref = useRef<T>(undefined);
-  useEffect(() => {
-    ref.current = value;
-  });
-  return ref.current;
+  const [current, setCurrent] = useState(value);
+  const [previous, setPrevious] = useState<T>();
+  if (value !== current) {
+    setPrevious(current);
+    setCurrent(value);
+  }
+  return previous;
 }

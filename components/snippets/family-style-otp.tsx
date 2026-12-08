@@ -1,8 +1,8 @@
 'use client';
 
 import { motion, AnimatePresence } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
 import { OTPInput, SlotProps } from 'input-otp';
+import { useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -67,16 +67,11 @@ function Slot(props: SlotProps & { isShaking?: boolean; isVerifying: boolean; de
 export function FamilyStyleOTP() {
   const CORRECT_OTP = '123456';
   const [value, setValue] = useState('');
-  const [disableSubmitButton, setDisableSubmitButton] = useState(true);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isShaking, setIsShaking] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
   const otpRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    setDisableSubmitButton(value.length !== 6);
-  }, [value]);
 
   const handleSubmit = () => {
     // Fix for an issue where user can briefly click submit again after submitting,
@@ -84,7 +79,6 @@ export function FamilyStyleOTP() {
     if (isVerifying) return;
 
     setIsVerifying(true);
-    setDisableSubmitButton(true);
     setErrorMessage('');
 
     setTimeout(() => {
@@ -199,7 +193,7 @@ export function FamilyStyleOTP() {
         </AnimatePresence>
       </div>
       <button
-        disabled={disableSubmitButton}
+        disabled={value.length !== 6 || isVerifying}
         onClick={() => {
           handleSubmit();
         }}

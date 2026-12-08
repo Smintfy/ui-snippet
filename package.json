@@ -38,6 +38,6 @@
     "prettier-plugin-sort-imports": "^1.8.11",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.8.2"
+    "typescript": "~6.0.3"
   }
 }

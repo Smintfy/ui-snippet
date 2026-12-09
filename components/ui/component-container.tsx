@@ -1,12 +1,20 @@
+import { PromptPanel } from '@/components/ui/prompt-panel';
 import type { Snippet } from '@/components/snippets';
 import { SquareArrowOutUpRight } from 'lucide-react';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import Link from 'next/link';
 
-export function ComponentContainer({
+export async function ComponentContainer({
   snippet: { slug, name, description, tags, Component },
 }: {
   snippet: Snippet;
 }) {
+  const prompt = await readFile(
+    path.join(process.cwd(), 'components/snippets/prompts', `${slug}.md`),
+    'utf8',
+  );
+
   return (
     <div className="flex flex-col text-sm">
       <div className="flex flex-col gap-2">
@@ -35,6 +43,7 @@ export function ComponentContainer({
         <div className="relative flex w-full justify-center px-6 py-16 md:px-0">
           <Component />
         </div>
+        <PromptPanel prompt={prompt} />
       </div>
       <div className="mt-4 flex gap-2">
         {tags.map((tag) => (

@@ -39,7 +39,7 @@ export default function StickyHeader() {
       >
         <span className="pointer-events-auto flex h-5 w-fit items-center gap-2">
           <a
-            className="header-logo flex items-center gap-1.5 rounded-sm outline-offset-2 transition-opacity duration-200 ease-out hover:opacity-60 focus-visible:opacity-60"
+            className="header-logo flex items-center gap-1.5 rounded-sm outline-offset-2 transition-opacity duration-200 ease-out focus-visible:opacity-60"
             href="#"
             onClick={(e) => {
               e.preventDefault();
@@ -47,7 +47,7 @@ export default function StickyHeader() {
             }}
           >
             <svg
-              className="cursor-pointer fill-neutral-300 transition delay-200 duration-300 ease-in-out hover:scale-110 hover:rotate-10"
+              className="cursor-pointer fill-neutral-300 transition-transform duration-200 ease-out hover:scale-110 hover:rotate-10"
               width="16"
               height="16"
               viewBox="0 0 18 18"

@@ -6,7 +6,7 @@ export default function Footer() {
       <div className="flex items-center gap-0.5">
         <div className="flex size-4.5 items-center">
           <svg
-            className="cursor-pointer fill-neutral-300 transition delay-200 duration-300 ease-in-out hover:scale-110 hover:rotate-10"
+            className="cursor-pointer fill-neutral-300 transition-transform duration-200 ease-out hover:scale-110 hover:rotate-10"
             width="16"
             height="16"
             viewBox="0 0 18 18"

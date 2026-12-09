@@ -35,10 +35,11 @@ export async function ComponentContainer({
         <div className="flex w-full items-center justify-between rounded-t-xl border-b bg-neutral-50 px-3 py-2">
           <p className="text-tertiary font-mono text-xs">{slug}.tsx</p>
           <div className="flex items-center gap-1">
-            <IconTooltip label="Open on its own page">
+            <IconTooltip label="Open in new tab">
               <Link
                 href={`/${slug}`}
-                aria-label="Open on its own page"
+                target="_blank"
+                aria-label="Open in new tab"
                 className="text-tertiary hover:text-primary flex size-6 cursor-pointer items-center justify-center rounded transition-colors hover:bg-neutral-100"
               >
                 <SquareArrowOutUpRight className="size-3.5" />

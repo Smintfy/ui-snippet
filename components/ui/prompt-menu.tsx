@@ -10,6 +10,34 @@ import { Menu } from '@base-ui/react/menu';
 const ICON_BUTTON =
   'text-tertiary hover:text-primary flex size-6 cursor-pointer items-center justify-center rounded transition-colors hover:bg-neutral-100';
 
+const MENU_ITEM =
+  'text-secondary data-[highlighted]:text-primary flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 outline-none select-none data-[highlighted]:bg-neutral-100';
+
+// v0's open endpoint caps `prompt` at 500 characters, so the full prompt goes in as a PROMPT.md file and the short prompt points at it.
+function openInV0Url(name: string, prompt: string) {
+  const bytes = new TextEncoder().encode(prompt);
+  const params = new URLSearchParams({
+    title: name,
+    prompt:
+      'Build the component described in PROMPT.md. Follow its layout, behavior and motion closely, and use the reference source it links for exact values.',
+    content: btoa(String.fromCharCode(...bytes)),
+    target: 'PROMPT.md',
+  });
+  return `https://v0.app/chat/api/open?${params}`;
+}
+
+function V0Logo() {
+  return (
+    <svg viewBox="66.664 11.25 19.841 9.86" fill="currentColor" aria-hidden className="w-3.5">
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M78.765 13h4.365c.112 0 .222.011.327.033l-4.685 4.734a1.653 1.653 0 0 1-.007-.155V13Zm-.004 0v-1.75h4.369a3.375 3.375 0 0 1 3.375 3.375v4.617H84.76v1.745h-4.37a3.375 3.375 0 0 1-3.375-3.375V13h1.746Zm5.994 6.237v-4.612c0-.128-.015-.252-.043-.372l-4.847 4.898c.165.056.341.086.525.086h4.365Zm-18.09-6.233 6.723 7.692c.732.838 2.112.32 2.112-.793v-6.9h-1.75v5.448l-4.762-5.447h-2.324Z"
+      />
+    </svg>
+  );
+}
+
 export function PromptMenu({ name, prompt }: { name: string; prompt: string }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -29,13 +57,22 @@ export function PromptMenu({ name, prompt }: { name: string; prompt: string }) {
         <Menu.Portal>
           <Menu.Positioner side="bottom" align="end" sideOffset={6} className="z-30">
             <Menu.Popup className="min-w-36 origin-(--transform-origin) rounded-lg bg-white p-1 text-sm shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_8px_16px_-4px_rgba(0,0,0,0.08),0_2px_4px_-1px_rgba(0,0,0,0.04)] transition-[opacity,scale] duration-150 ease-out data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
-              <Menu.Item
-                onClick={() => setDialogOpen(true)}
-                className="text-secondary data-[highlighted]:text-primary flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 outline-none select-none data-[highlighted]:bg-neutral-100"
-              >
+              <Menu.Item onClick={() => setDialogOpen(true)} className={MENU_ITEM}>
                 <Copy className="size-3.5" />
                 Copy prompt
               </Menu.Item>
+              <Menu.LinkItem
+                href={openInV0Url(name, prompt)}
+                target="_blank"
+                rel="noreferrer"
+                closeOnClick
+                className={MENU_ITEM}
+              >
+                <span className="flex size-3.5 items-center justify-center">
+                  <V0Logo />
+                </span>
+                Open in v0
+              </Menu.LinkItem>
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>

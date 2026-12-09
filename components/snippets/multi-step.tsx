@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 const BackButton = ({ onClick }: { onClick: () => void }) => {
-  // AnimatePresence keeps the button mounted while it animates out. Disable it so the fading button can't be clicked.
   const isPresent = useIsPresent();
 
   return (
@@ -16,7 +15,7 @@ const BackButton = ({ onClick }: { onClick: () => void }) => {
       aria-label="Go to previous step"
       disabled={!isPresent}
       onClick={onClick}
-      className="text-tertiary flex h-[40px] w-fit cursor-pointer items-center rounded-lg px-3 font-medium select-none hover:bg-neutral-100"
+      className="text-tertiary flex h-10 w-fit cursor-pointer items-center rounded-lg px-3 font-medium select-none hover:bg-neutral-100"
     >
       Back
     </button>
@@ -28,7 +27,6 @@ const AnimatedLabel = ({ label }: { label: string }) => {
   const { width } = useMeasure({ ref });
 
   return (
-    // Both labels share one centered grid cell, so they cross-fade in place. The invisible copy gives the width to animate to.
     <motion.span
       animate={{ width: width || 'auto' }}
       className="grid grid-cols-[100%] justify-items-center"
@@ -81,8 +79,7 @@ const Stepper = ({ step }: { step: number }) => {
       aria-valuemax={steps.length}
       aria-valuenow={step + 1}
       aria-valuetext={`Step ${step + 1} of ${steps.length}`}
-      // 29px is the card's p-1, the white card's border, and its p-6, so the left edge lines up with the title.
-      className="flex items-center gap-1 self-start pl-[29px]"
+      className="ml-1 flex items-center gap-1 self-start border-l border-transparent pl-6"
     >
       {steps.map((_, index) => (
         <span
@@ -107,18 +104,17 @@ export function MultiStep() {
   const isLastStep = currentStep === steps.length - 1;
 
   return (
-    <div className="flex h-[400px] items-start">
+    <div className="flex h-100 items-start">
       <MotionConfig transition={{ type: 'spring', bounce: 0, duration: 0.3 }}>
-        <div className="flex w-full max-w-[460px] flex-col gap-3">
+        <div className="flex w-full max-w-115 flex-col gap-3">
           <Stepper step={currentStep} />
           <div
             className={cn(
-              'relative flex w-full max-w-[460px] flex-col overflow-hidden rounded-2xl bg-neutral-50 will-change-transform',
+              'relative flex w-full max-w-115 flex-col overflow-hidden rounded-2xl bg-neutral-50 will-change-transform',
               'shadow-[0px_0px_0px_1px_rgba(0,0,0,0.10),0px_12px_24px_-6px_rgba(51,51,51,0.03),0px_8px_16px_-4px_rgba(51,51,51,0.03),0px_4px_8px_-2px_rgba(51,51,51,0.03),0px_2px_4px_-0.5px_rgba(51,51,51,0.03)]',
             )}
           >
             <div className="p-1">
-              {/* Only this height animates. The footer and the outer card follow it in normal flow, so they move together. */}
               <motion.div
                 animate={{ height: height || 'auto' }}
                 className="border-primary/10 mb-4 box-content overflow-hidden rounded-xl border bg-white"
@@ -173,7 +169,7 @@ export function MultiStep() {
                 <button
                   type="button"
                   aria-label="Go to next step"
-                  className="ml-auto flex h-[40px] w-fit cursor-pointer items-center rounded-lg border border-indigo-600 bg-gradient-to-b from-indigo-500 to-indigo-600 px-3 font-medium text-white select-none hover:from-indigo-500/80 hover:to-indigo-600/80"
+                  className="ml-auto flex h-10 w-fit cursor-pointer items-center rounded-lg border border-indigo-600 bg-linear-to-b from-indigo-500 to-indigo-600 px-3 font-medium text-white select-none hover:from-indigo-500/80 hover:to-indigo-600/80"
                   onClick={() => {
                     if (isLastStep) {
                       toast.message('Onboarding completed', {

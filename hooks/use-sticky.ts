@@ -1,25 +1,28 @@
-import { type RefObject, useEffect, useState } from 'react';
+import { type RefObject, useLayoutEffect, useState } from 'react';
 
-export function useIsSticky<T extends HTMLElement>(ref: RefObject<T>) {
-  const [isSticky, setIsSticky] = useState(false);
+export type StickyState = { isSticky: boolean; animate: boolean } | null;
 
-  useEffect(() => {
+const STUCK_MARGIN_PX = 1;
+
+export function useStickyState<T extends HTMLElement>(ref: RefObject<T>): StickyState {
+  const [state, setState] = useState<StickyState>(null);
+
+  useLayoutEffect(() => {
     const current = ref.current;
-    if (!current) return;
+
+    setState({
+      isSticky: current.getBoundingClientRect().top < STUCK_MARGIN_PX,
+      animate: false,
+    });
 
     const observer = new IntersectionObserver(
-      ([entry]) => setIsSticky((entry?.intersectionRatio ?? 1) < 1),
-      {
-        threshold: [1],
-      },
+      ([entry]) => setState({ isSticky: (entry?.intersectionRatio ?? 1) < 1, animate: true }),
+      { threshold: [1], rootMargin: `-${STUCK_MARGIN_PX}px 0px 0px 0px` },
     );
+    observer.observe(current);
 
-    observer.observe(current as T);
+    return () => observer.disconnect();
+  }, [ref]);
 
-    return () => {
-      observer.unobserve(current as T);
-    };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  return isSticky;
+  return state;
 }

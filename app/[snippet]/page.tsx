@@ -11,7 +11,7 @@ export default async function SnippetPage({ params }: PageProps<'/[snippet]'>) {
   if (!match) notFound();
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-lg items-center px-4 md:px-0">
+    <div className="mx-auto flex min-h-screen max-w-lg items-center px-4 text-sm md:px-0">
       <div className="mx-auto flex w-full flex-col items-center">
         <match.Component />
       </div>

@@ -71,7 +71,7 @@ export function PromptMenu({ name, prompt }: { name: string; prompt: string }) {
                 <span className="flex size-3.5 items-center justify-center">
                   <V0Logo />
                 </span>
-                Open in v0
+                Build in v0
               </Menu.LinkItem>
             </Menu.Popup>
           </Menu.Positioner>

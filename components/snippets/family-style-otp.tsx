@@ -99,8 +99,6 @@ export function FamilyStyleOTP() {
   const otpRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = () => {
-    // Fix for an issue where user can briefly click submit again after submitting,
-    // prevent submission if one is already in progress.
     if (isVerifying) return;
 
     setIsVerifying(true);
@@ -119,7 +117,6 @@ export function FamilyStyleOTP() {
       setValue('');
       setIsVerifying(false);
 
-      // Focus back to the first slot after submitting.
       if (otpRef.current) {
         otpRef.current.focus();
         otpRef.current.setSelectionRange(0, 0);
@@ -144,7 +141,6 @@ export function FamilyStyleOTP() {
           maxLength={6}
           containerClassName="group flex gap-2 items-center mb-6"
           onChange={(newValue) => {
-            // Error if value doesn't contain number
             if (!/^\d*$/.test(newValue)) {
               setIsShaking(true);
               return;
@@ -217,7 +213,6 @@ export function FamilyStyleOTP() {
           )}
         </AnimatePresence>
       </div>
-      {/* Focus stays on the button while it is disabled for verifying, instead of dropping to the page. */}
       <Button
         focusableWhenDisabled
         disabled={value.length !== 6 || isVerifying}

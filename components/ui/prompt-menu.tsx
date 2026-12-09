@@ -13,8 +13,14 @@ const ICON_BUTTON =
 const MENU_ITEM =
   'text-secondary data-highlighted:text-primary flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 outline-none select-none data-highlighted:bg-neutral-100';
 
-// v0's open endpoint caps `prompt` at 500 characters, so the full prompt goes in as a PROMPT.md file and the short prompt points at it.
+const V0_OPEN_URL = 'https://v0.app/chat/api/open';
+const V0_MAX_PROMPT_LENGTH = 500;
+
 function openInV0Url(name: string, prompt: string) {
+  if (prompt.length <= V0_MAX_PROMPT_LENGTH) {
+    return `${V0_OPEN_URL}?${new URLSearchParams({ title: name, prompt })}`;
+  }
+
   const bytes = new TextEncoder().encode(prompt);
   const params = new URLSearchParams({
     title: name,
@@ -23,7 +29,7 @@ function openInV0Url(name: string, prompt: string) {
     content: btoa(String.fromCharCode(...bytes)),
     target: 'PROMPT.md',
   });
-  return `https://v0.app/chat/api/open?${params}`;
+  return `${V0_OPEN_URL}?${params}`;
 }
 
 function V0Logo() {
@@ -44,7 +50,6 @@ export function PromptMenu({ name, prompt }: { name: string; prompt: string }) {
 
   return (
     <>
-      {/* Not modal, so the menu doesn't lock page scroll. Base UI's lock keeps an empty scrollbar column that shows as a white strip beside the dialog opened from here (see the scroll lock in globals.css). */}
       <Menu.Root modal={false}>
         <IconTooltip label="More actions">
           <Menu.Trigger
@@ -56,7 +61,7 @@ export function PromptMenu({ name, prompt }: { name: string; prompt: string }) {
           </Menu.Trigger>
         </IconTooltip>
         <Menu.Portal>
-          <Menu.Positioner side="bottom" align="end" sideOffset={6} className="z-30">
+          <Menu.Positioner side="bottom" align="end" sideOffset={6} className="z-menu">
             <Menu.Popup className="shadow-popover min-w-36 origin-(--transform-origin) rounded-lg bg-white p-1 text-sm transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
               <Menu.Item onClick={() => setDialogOpen(true)} className={MENU_ITEM}>
                 <Copy className="size-3.5" />
@@ -80,10 +85,13 @@ export function PromptMenu({ name, prompt }: { name: string; prompt: string }) {
       </Menu.Root>
       <Dialog.Root open={dialogOpen} onOpenChange={setDialogOpen}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="bg-backdrop fixed inset-0 z-40 backdrop-blur-xs transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+          <Dialog.Backdrop
+            data-scroll-lock
+            className="bg-backdrop z-backdrop fixed inset-0 backdrop-blur-xs transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0"
+          />
           <Dialog.Popup
             finalFocus={triggerRef}
-            className="shadow-dialog fixed top-1/2 left-1/2 z-50 flex max-h-[min(720px,calc(100dvh-32px))] w-[calc(100vw-32px)] max-w-160 -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl bg-white transition-[opacity,scale] duration-200 ease-out data-ending-style:scale-96 data-ending-style:opacity-0 data-starting-style:scale-96 data-starting-style:opacity-0"
+            className="shadow-dialog z-dialog fixed top-1/2 left-1/2 flex max-h-[min(720px,calc(100dvh-32px))] w-[calc(100vw-32px)] max-w-160 -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl bg-white transition-[opacity,scale] duration-200 ease-out data-ending-style:scale-96 data-ending-style:opacity-0 data-starting-style:scale-96 data-starting-style:opacity-0"
           >
             <div className="flex h-13 shrink-0 items-center gap-2 border-b pr-3 pl-4">
               <Dialog.Title className="text-sm font-medium">{name} prompt</Dialog.Title>

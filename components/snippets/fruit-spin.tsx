@@ -39,12 +39,15 @@ const TOTAL_CYCLES = SPIN_CYCLES + PADDING_CYCLES;
 const LANDING_CYCLE = 20;
 const extendedFruits = Array.from({ length: TOTAL_CYCLES }, () => fruits).flat();
 
-// An 80px tile plus the 8px gap between tiles.
-const TILE_PITCH = 88;
+const TILE_SIZE = 80;
+const TILE_GAP = 8;
+const TILE_PITCH = TILE_SIZE + TILE_GAP;
 
-const TILE_CLASS = 'flex size-20 items-center justify-center rounded-[20px] text-3xl';
+const TILE_CLASS = 'flex shrink-0 items-center justify-center rounded-[20px] text-3xl';
 
 const FRUIT_STYLE = {
+  width: TILE_SIZE,
+  height: TILE_SIZE,
   willChange: 'transform',
   backfaceVisibility: 'hidden',
   WebkitFontSmoothing: 'antialiased',
@@ -58,6 +61,8 @@ const BUTTON_STYLES = {
 } as const;
 
 const DEFAULT_BORDER_COLOR = '#eaeaea';
+
+const TRACK_BACKGROUND = 'bg-[#f7f7f7]';
 
 const SPRING = { type: 'spring', bounce: 0.2, duration: 0.45 } as const;
 
@@ -79,19 +84,19 @@ function ArrowPathRightFilled(props: JSX.IntrinsicElements['svg']) {
   );
 }
 
-// An idle reel shows fruit `index`, so a spin starts from there and lands on `result`.
 function Reel({
-  index,
+  position,
+  idleFruit,
   result,
   isRevealed,
 }: {
-  index: number;
+  position: number;
+  idleFruit: number;
   result: number | null;
   isRevealed: boolean;
 }) {
   return (
     <div
-      // Only the reveal animates. Without the transition, the border snaps back to grey on reset.
       className={cn(
         'flex size-24 justify-center overflow-clip rounded-[28px] border-4',
         isRevealed && 'transition-colors duration-500',
@@ -101,20 +106,21 @@ function Reel({
       }}
     >
       {result === null ? (
-        <div className="space-y-2 pt-1">
+        <div className="flex flex-col pt-1" style={{ gap: TILE_GAP }}>
           <div
             className={cn(TILE_CLASS, 'select-none')}
-            style={{ backgroundColor: fruits[index].color, ...FRUIT_STYLE }}
+            style={{ backgroundColor: fruits[idleFruit].color, ...FRUIT_STYLE }}
           >
-            {fruits[index].emoji}
+            {fruits[idleFruit].emoji}
           </div>
         </div>
       ) : (
         <motion.div
-          className="space-y-2 pt-1 will-change-auto"
-          initial={{ y: -index * TILE_PITCH }}
+          className="flex flex-col pt-1 will-change-auto"
+          style={{ gap: TILE_GAP }}
+          initial={{ y: -idleFruit * TILE_PITCH }}
           animate={{ y: -(LANDING_CYCLE * fruits.length + result) * TILE_PITCH }}
-          transition={{ ease: [0.77, 0, 0.175, 1], duration: 4, delay: index * 0.2 }}
+          transition={{ ease: [0.77, 0, 0.175, 1], duration: 4, delay: position * 0.2 }}
         >
           {extendedFruits.map((fruit, idx) => (
             <div
@@ -142,8 +148,7 @@ export function FruitSpin() {
 
   const maxOffset = () => trackRef.current!.offsetWidth - buttonRef.current!.offsetWidth;
 
-  // The fill has the track's color, so it wipes out the label as the button passes over it.
-  const fillWidth = useTransform(x, (latest) => {
+  const labelMaskWidth = useTransform(x, (latest) => {
     if (!trackRef.current || !buttonRef.current) return '0%';
     return `${Math.min(Math.max(latest / maxOffset(), 0), 1) * 100}%`;
   });
@@ -174,13 +179,14 @@ export function FruitSpin() {
         {[0, 1, 2].map((idx) => (
           <Reel
             key={idx}
-            index={idx}
+            position={idx}
+            idleFruit={idx}
             result={results?.[idx] ?? null}
             isRevealed={idx < revealedCount}
           />
         ))}
       </div>
-      <div className="rounded-full bg-[#f7f7f7] p-1">
+      <div className={cn('rounded-full p-1', TRACK_BACKGROUND)}>
         <div ref={trackRef} className="relative">
           {!isSpinning && (
             <TextShimmer
@@ -192,8 +198,11 @@ export function FruitSpin() {
             </TextShimmer>
           )}
           <motion.div
-            className="absolute top-1/2 left-0 h-8 -translate-y-1/2 rounded-full bg-[#f7f7f7]"
-            style={{ width: fillWidth }}
+            className={cn(
+              'absolute top-1/2 left-0 h-8 -translate-y-1/2 rounded-full',
+              TRACK_BACKGROUND,
+            )}
+            style={{ width: labelMaskWidth }}
           />
           <motion.button
             ref={buttonRef}

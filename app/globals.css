@@ -1,13 +1,5 @@
 @import 'tailwindcss';
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
   *,
   ::after,
@@ -32,6 +24,18 @@
     0 12px 24px -6px rgb(0 0 0 / 0.06);
 }
 
+@theme {
+  --spacing-header: calc(var(--spacing) * 13);
+  --spacing-header-offset: calc(var(--spacing) * 24);
+  --spacing-header-inset: calc(var(--spacing) * 4);
+
+  --z-index-menu: 30;
+  --z-index-header: 40;
+  --z-index-backdrop: 45;
+  --z-index-dialog: 50;
+  --z-index-tooltip: 60;
+}
+
 :root {
   --background: oklch(1 0 0);
   --primary: oklch(0.209 0 0);
@@ -40,7 +44,6 @@
   --border: oklch(0.922 0 0);
   --backdrop: rgb(0 0 0 / 0.2);
 
-  /* A device with no touch input has no pull to refresh, so the page does not bounce at its top and bottom. The sideways overscroll stays, because a swipe goes back or forward in the history. */
   @media not (any-pointer: coarse) {
     overscroll-behavior-y: none;
   }
@@ -52,7 +55,6 @@ body {
   font-family: var(--font-inter), var(--font-geist-mono), Arial, Helvetica, sans-serif;
 }
 
-/* A classic scrollbar beside the content with a slim round thumb, for the page and for scrolling panels like the prompt dialog. Touch devices keep their native overlay scrollbar, and Firefox ignores these rules and keeps its own. */
 @utility styled-scrollbar {
   @media not (any-pointer: coarse) {
     --scrollbar-size: 12px;
@@ -73,59 +75,55 @@ body {
   }
 }
 
-/* macOS draws its overlay scrollbar on top of the page, so the thumb covered the fixed header bar. The page uses styled-scrollbar instead, and the track margin keeps the thumb below the header's h-13. An empty track stays on pages that don't scroll, so the content doesn't shift between pages; Chrome reserves no scrollbar-gutter here. */
 @media not (any-pointer: coarse) {
   html {
     overflow-y: scroll;
   }
 
-  /* The header bar can't paint into the scrollbar's column, so the scrollbar draws the rest of its bottom border while the bar shows. */
   html:has([data-stuck])::-webkit-scrollbar {
     background: linear-gradient(
-      transparent calc(--spacing(13) - 1px),
-      var(--color-border) 0 --spacing(13),
+      transparent calc(var(--spacing-header) - 1px),
+      var(--color-border) 0 var(--spacing-header),
       transparent 0
     );
   }
 
   html::-webkit-scrollbar-track {
-    margin-top: --spacing(13);
+    margin-top: var(--spacing-header);
   }
 
-  /* The scroll lock below hides the scrollbar, so the body takes its width as padding and the page doesn't shift. A kept, empty scrollbar column would show as a strip beside the backdrop: fixed elements can't paint into it, and Chrome doesn't repaint it when the page background changes, so it can't fade with the backdrop. */
+  /* Fixed elements can't paint into a kept scrollbar column (scrollbar-gutter: stable), so the backdrop would leave a strip there. The body takes the hidden scrollbar's width as padding instead. */
   @supports selector(::-webkit-scrollbar) {
-    html:has(.bg-backdrop) body {
+    html:has([data-scroll-lock]) body {
       padding-right: var(--scrollbar-size);
     }
   }
 
-  /* Firefox ignores the styled scrollbar, so its width is unknown here. It keeps the column instead, which is empty with its default overlay scrollbar. */
   @supports not selector(::-webkit-scrollbar) {
-    html:has(.bg-backdrop) {
+    html:has([data-scroll-lock]) {
       scrollbar-gutter: stable;
     }
   }
 }
 
-/* While a dialog's backdrop is mounted, including its exit fade, the page doesn't scroll. Base UI sees the page already locked and leaves it alone, so it doesn't add its own scrollbar column. */
-html:has(.bg-backdrop) {
+/* Base UI's scroll lock backs off when the page is already locked (isPageScrollLocked in its useScrollLock), so it doesn't add its own scrollbar column. */
+html:has([data-scroll-lock]) {
   overflow: hidden;
 }
 
-/* While the header row is stuck, its logo is fixed, like the bar behind it, so an overscroll on a touch device moves neither of them. Before the row sticks, the logo stays in the row and moves with the page. The row unsticks a frame before data-stuck goes away, so the animation keeps the fixed logo where the row would put it: the row has mt-24 and sticks 1px above the top, and its pt-4 puts the logo below that. A browser without scroll-driven animations keeps the logo in the row. */
 @supports (animation-timeline: scroll()) {
   [data-stuck] .header-logo {
     position: fixed;
-    top: calc(--spacing(4) - 1px);
+    top: var(--spacing-header-inset);
     animation: header-logo-rise auto linear both;
     animation-timeline: scroll(root);
-    animation-range: 0 calc(--spacing(24) + 1px);
+    animation-range: 0 var(--spacing-header-offset);
   }
 }
 
 @keyframes header-logo-rise {
   from {
-    transform: translateY(calc(--spacing(24) + 1px));
+    transform: translateY(var(--spacing-header-offset));
   }
 }
 

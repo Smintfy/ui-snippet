@@ -1,5 +1,3 @@
-// Credit to https://github.com/marcbouchenoire for the sticky header implementation
-
 'use client';
 
 import { useStickyState } from '@/hooks/use-sticky';
@@ -9,16 +7,15 @@ import { useRef } from 'react';
 export default function StickyHeader() {
   const stickyRef = useRef<HTMLDivElement>(null!);
   const sticky = useStickyState(stickyRef);
-  // Until the row is measured it stays in the page flow, so the logo never sticks without the bar behind it.
-  const isMounted = sticky !== null;
+  const isMeasured = sticky !== null;
   const isSticky = sticky?.isSticky ?? false;
 
   return (
     <>
       <div
         className={cn(
-          'pointer-events-none inset-x-0 z-40 h-13 w-full',
-          isMounted ? 'fixed' : 'absolute',
+          'h-header z-header pointer-events-none inset-x-0 w-full',
+          isMeasured ? 'fixed' : 'absolute',
         )}
       >
         <div
@@ -31,8 +28,8 @@ export default function StickyHeader() {
       </div>
       <div
         className={cn(
-          'pointer-events-none z-40 mt-24 pt-4',
-          isMounted ? 'sticky -top-px' : 'relative',
+          'z-header mt-header-offset pt-header-inset pointer-events-none',
+          isMeasured ? 'sticky top-0' : 'relative',
         )}
         data-stuck={isSticky || undefined}
         ref={stickyRef}

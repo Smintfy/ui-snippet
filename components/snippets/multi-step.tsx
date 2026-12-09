@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 const BackButton = ({ onClick }: { onClick: () => void }) => {
-  // AnimatePresence keeps the button mounted while it animates out. Disable it so the fading button can't be clicked.
   const isPresent = useIsPresent();
 
   return (
@@ -28,7 +27,6 @@ const AnimatedLabel = ({ label }: { label: string }) => {
   const { width } = useMeasure({ ref });
 
   return (
-    // Both labels share one centered grid cell, so they cross-fade in place. The invisible copy gives the width to animate to.
     <motion.span
       animate={{ width: width || 'auto' }}
       className="grid grid-cols-[100%] justify-items-center"
@@ -81,8 +79,7 @@ const Stepper = ({ step }: { step: number }) => {
       aria-valuemax={steps.length}
       aria-valuenow={step + 1}
       aria-valuetext={`Step ${step + 1} of ${steps.length}`}
-      // 29px is the card's p-1, the white card's border, and its p-6, so the left edge lines up with the title.
-      className="flex items-center gap-1 self-start pl-7.25"
+      className="ml-1 flex items-center gap-1 self-start border-l border-transparent pl-6"
     >
       {steps.map((_, index) => (
         <span
@@ -118,7 +115,6 @@ export function MultiStep() {
             )}
           >
             <div className="p-1">
-              {/* Only this height animates. The footer and the outer card follow it in normal flow, so they move together. */}
               <motion.div
                 animate={{ height: height || 'auto' }}
                 className="border-primary/10 mb-4 box-content overflow-hidden rounded-xl border bg-white"

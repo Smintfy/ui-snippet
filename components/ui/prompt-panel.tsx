@@ -7,6 +7,20 @@ import { useRef, useState } from 'react';
 
 const PROMPT_TEXT = 'text-secondary font-mono text-xs leading-relaxed wrap-break-word whitespace-pre-wrap';
 
+// Eased stops instead of a two-stop linear fade, which shows a visible edge where it turns solid.
+const FADE = `linear-gradient(to top, ${[
+  [100, 0],
+  [100, 16],
+  [88, 32],
+  [66, 48],
+  [42, 63],
+  [22, 77],
+  [8, 89],
+  [0, 100],
+]
+  .map(([alpha, at]) => `color-mix(in oklch, var(--color-neutral-50) ${alpha}%, transparent) ${at}%`)
+  .join(', ')})`;
+
 export function PromptPanel({ name, prompt }: { name: string; prompt: string }) {
   return (
     <Dialog.Root>
@@ -14,7 +28,8 @@ export function PromptPanel({ name, prompt }: { name: string; prompt: string }) 
         <pre className={`${PROMPT_TEXT} p-4 pr-12`}>{prompt}</pre>
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-neutral-50 from-40%"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28"
+          style={{ backgroundImage: FADE }}
         />
         <Dialog.Trigger className="text-secondary hover:text-primary absolute bottom-3 left-1/2 -translate-x-1/2 cursor-pointer rounded-full bg-white px-3 py-1 text-xs font-medium whitespace-nowrap shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.06)] transition duration-150 ease-out hover:bg-neutral-100 active:scale-97">
           Show prompt

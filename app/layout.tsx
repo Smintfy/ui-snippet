@@ -2,6 +2,7 @@ import { Geist_Mono, Inter } from 'next/font/google';
 
 import type { Metadata } from 'next';
 import { cn } from '@/lib/utils';
+import { Toaster } from 'sonner';
 import './globals.css';
 
 const inter = Inter({
@@ -46,7 +47,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={cn(inter.variable, geistMono.variable, 'antialiased')}>{children}</body>
+      <body className={cn(inter.variable, geistMono.variable, 'antialiased')}>
+        <Toaster duration={6000} />
+        {children}
+      </body>
     </html>
   );
 }

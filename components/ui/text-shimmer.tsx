@@ -1,21 +1,19 @@
 'use client';
 
-import React, { useMemo } from 'react';
 import { motion } from 'motion/react';
 import { cn } from '@/lib/utils';
 
-export type TextShimmerProps = {
+export function TextShimmer({
+  children,
+  className,
+  duration = 2,
+  spread = 2,
+}: {
   children: string;
   className?: string;
   duration?: number;
   spread?: number;
-};
-
-function TextShimmerComponent({ children, className, duration = 2, spread = 2 }: TextShimmerProps) {
-  const dynamicSpread = useMemo(() => {
-    return children.length * spread;
-  }, [children, spread]);
-
+}) {
   return (
     <motion.p
       className={cn(
@@ -34,7 +32,7 @@ function TextShimmerComponent({ children, className, duration = 2, spread = 2 }:
       }}
       style={
         {
-          '--spread': `${dynamicSpread}px`,
+          '--spread': `${children.length * spread}px`,
           backgroundImage: `var(--bg), linear-gradient(var(--base-color), var(--base-color))`,
         } as React.CSSProperties
       }
@@ -43,5 +41,3 @@ function TextShimmerComponent({ children, className, duration = 2, spread = 2 }:
     </motion.p>
   );
 }
-
-export const TextShimmer = React.memo(TextShimmerComponent);

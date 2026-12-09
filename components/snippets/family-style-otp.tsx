@@ -35,20 +35,18 @@ function AnimatedNumber({ value, placeholder }: AnimatedNumberProps) {
 }
 
 function Slot(props: SlotProps & { isShaking?: boolean; isVerifying: boolean; delay: number }) {
-  const placeholderChar = '0';
-
   return (
     <motion.div
       layout
       className={cn(
-        'relative flex h-[40px] w-[36px] items-center justify-center rounded-[10px] bg-[#f7f7f7] text-base font-semibold text-[#232323]',
+        'relative flex h-[40px] w-[36px] items-center justify-center rounded-[10px] bg-[#f7f7f7] text-base font-medium text-[#232323]',
         props.isVerifying && 'fast-pulse text-[#232323]/60 duration-100',
       )}
       style={{
         animationDelay: `${props.delay}ms`,
       }}
     >
-      <AnimatedNumber value={props.char} placeholder={placeholderChar} />
+      <AnimatedNumber value={props.char} placeholder="0" />
       {props.isActive ? (
         <motion.div
           layoutId="indicator"
@@ -105,7 +103,7 @@ export function FamilyStyleOTP() {
   return (
     <div className="my-6 flex flex-col">
       <div className="mb-6">
-        <h2 className="mb-1 text-xl font-semibold text-[#232323]">Verification Code</h2>
+        <h2 className="mb-1 text-xl font-medium text-[#232323]">Verification Code</h2>
         <p className="text-tertiary text-sm">We{"'"}ve sent you a verification code.</p>
       </div>
       <motion.div
@@ -166,7 +164,7 @@ export function FamilyStyleOTP() {
       <span className="text-tertiary mb-3 text-[13px]">
         Didn{"'"}t receive a code?{' '}
         <button
-          className="cursor-pointer font-semibold text-blue-500"
+          className="cursor-pointer font-medium text-blue-500"
           onClick={() => {
             toast.message('Verification code has been sent', {
               description: 'Normally you would get a code but this is just a prototype ;)',
@@ -194,18 +192,16 @@ export function FamilyStyleOTP() {
       </div>
       <button
         disabled={value.length !== 6 || isVerifying}
-        onClick={() => {
-          handleSubmit();
-        }}
+        onClick={handleSubmit}
         className={cn(
-          'flex h-[40px] w-full cursor-pointer items-center justify-center rounded-full bg-blue-400 font-semibold text-white select-none disabled:cursor-not-allowed disabled:bg-blue-400/40',
+          'flex h-[40px] w-full cursor-pointer items-center justify-center rounded-full bg-blue-400 font-medium select-none disabled:cursor-not-allowed',
           'transform transition-transform duration-200 ease-out hover:scale-97 active:scale-97 disabled:scale-100',
           isVerifying
             ? 'text-[#b3b3b3] disabled:bg-[#f0f0f0]'
-            : 'bg-blue-400 disabled:bg-blue-400/40',
+            : 'text-white disabled:bg-blue-400/40',
         )}
       >
-        <AnimatePresence initial={false}>
+        <AnimatePresence>
           {isVerifying ? (
             <motion.div
               className="flex w-fit items-center gap-1"

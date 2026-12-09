@@ -1,9 +1,8 @@
 'use client';
 
-import { useRef, useState, useEffect, useMemo, useCallback, memo, JSX } from 'react';
-import { motion, useAnimation, animate } from 'motion/react';
+import { motion, animate, useMotionValue, useTransform } from 'motion/react';
 import { TextShimmer } from '@/components/ui/text-shimmer';
-import { usePrevious } from '@/hooks/use-previous';
+import { useRef, useState, JSX } from 'react';
 import { cn } from '@/lib/utils';
 
 interface Fruit {
@@ -11,7 +10,7 @@ interface Fruit {
   color: string;
 }
 
-const baseFruits: Fruit[] = [
+const fruits: Fruit[] = [
   {
     emoji: '🍒',
     color: '#00BC7D',
@@ -37,7 +36,13 @@ const baseFruits: Fruit[] = [
 const SPIN_CYCLES = 24;
 const PADDING_CYCLES = 2;
 const TOTAL_CYCLES = SPIN_CYCLES + PADDING_CYCLES;
-const extendedFruits = Array.from({ length: TOTAL_CYCLES }, () => baseFruits).flat();
+const LANDING_CYCLE = 20;
+const extendedFruits = Array.from({ length: TOTAL_CYCLES }, () => fruits).flat();
+
+// An 80px tile plus the 8px gap between tiles.
+const TILE_PITCH = 88;
+
+const TILE_CLASS = 'flex h-[80px] w-[80px] items-center justify-center rounded-[20px] text-3xl';
 
 const FRUIT_STYLE = {
   willChange: 'transform',
@@ -52,9 +57,11 @@ const BUTTON_STYLES = {
   default: { backgroundColor: '#ffffff', color: '#2DA9FF' },
 } as const;
 
-const DEFAULT_BORDER_COLORS = ['#eaeaea', '#eaeaea', '#eaeaea'];
+const DEFAULT_BORDER_COLOR = '#eaeaea';
 
-export function ArrowPathRightFilled(props: JSX.IntrinsicElements['svg']) {
+const SPRING = { type: 'spring', bounce: 0.2, duration: 0.45 } as const;
+
+function ArrowPathRightFilled(props: JSX.IntrinsicElements['svg']) {
   return (
     <svg
       {...props}
@@ -72,316 +79,145 @@ export function ArrowPathRightFilled(props: JSX.IntrinsicElements['svg']) {
   );
 }
 
-const SlotReel = memo(
-  ({
-    fruits,
-    isSpinning,
-    finalResult,
-    initialResult,
-    delay,
-    borderColor,
-    shouldTransitionBorder = true,
-  }: {
-    fruits: Fruit[];
-    isSpinning: boolean;
-    finalResult: number;
-    initialResult: number;
-    delay: number;
-    borderColor: string;
-    shouldTransitionBorder?: boolean;
-  }) => {
-    return (
-      <motion.div
-        className={cn(
-          'flex size-24 justify-center overflow-clip rounded-[28px] border-4',
-          shouldTransitionBorder && 'transition-colors duration-500',
-        )}
-        style={{ borderColor }}
-      >
-        <SmoothSpinningReel
-          fruits={fruits}
-          isSpinning={isSpinning}
-          finalResult={finalResult}
-          initialResult={initialResult}
-          delay={delay}
-        />
-      </motion.div>
-    );
-  },
-);
-
-SlotReel.displayName = 'SlotReel';
-
-const SmoothSpinningReel = memo(
-  ({
-    fruits,
-    isSpinning,
-    finalResult,
-    initialResult,
-    delay,
-  }: {
-    fruits: Fruit[];
-    isSpinning: boolean;
-    finalResult: number;
-    initialResult: number;
-    delay: number;
-  }) => {
-    const fruitHeight = 80;
-    const fruitSpacing = 8;
-    const totalFruitHeight = fruitHeight + fruitSpacing;
-
-    const positions = useMemo(() => {
-      const selectionCycles = 20;
-      const lastRepetitionStart = selectionCycles * fruits.length;
-      const finalFruitIndex = lastRepetitionStart + finalResult;
-      const finalPosition = -(finalFruitIndex * totalFruitHeight);
-      const initialPosition = -(initialResult * totalFruitHeight);
-
-      return { initialPosition, finalPosition };
-    }, [finalResult, initialResult, fruits.length, totalFruitHeight]);
-
-    if (isSpinning) {
-      return (
+// An idle reel shows fruit `index`, so a spin starts from there and lands on `result`.
+function Reel({
+  index,
+  result,
+  isRevealed,
+}: {
+  index: number;
+  result: number | null;
+  isRevealed: boolean;
+}) {
+  return (
+    <div
+      // Only the reveal animates. Without the transition, the border snaps back to grey on reset.
+      className={cn(
+        'flex size-24 justify-center overflow-clip rounded-[28px] border-4',
+        isRevealed && 'transition-colors duration-500',
+      )}
+      style={{
+        borderColor: isRevealed && result !== null ? fruits[result].color : DEFAULT_BORDER_COLOR,
+      }}
+    >
+      {result === null ? (
+        <div className="space-y-2 pt-1">
+          <div
+            className={cn(TILE_CLASS, 'select-none')}
+            style={{ backgroundColor: fruits[index].color, ...FRUIT_STYLE }}
+          >
+            {fruits[index].emoji}
+          </div>
+        </div>
+      ) : (
         <motion.div
           className="space-y-2 pt-1 will-change-auto"
-          initial={{ y: positions.initialPosition }}
-          animate={{ y: positions.finalPosition }}
-          transition={{
-            ease: [0.77, 0, 0.175, 1],
-            duration: 4,
-            delay: delay,
-          }}
+          initial={{ y: -index * TILE_PITCH }}
+          animate={{ y: -(LANDING_CYCLE * fruits.length + result) * TILE_PITCH }}
+          transition={{ ease: [0.77, 0, 0.175, 1], duration: 4, delay: index * 0.2 }}
         >
           {extendedFruits.map((fruit, idx) => (
-            <motion.div
-              className="flex h-[80px] w-[80px] items-center justify-center rounded-[20px] text-3xl"
-              style={{
-                backgroundColor: fruit.color,
-                ...FRUIT_STYLE,
-              }}
+            <div
               key={idx}
+              className={TILE_CLASS}
+              style={{ backgroundColor: fruit.color, ...FRUIT_STYLE }}
             >
               {fruit.emoji}
-            </motion.div>
-          ))}
-        </motion.div>
-      );
-    }
-
-    const finalFruit = fruits[finalResult];
-
-    return (
-      <div className="space-y-2 pt-1">
-        <motion.div
-          className="flex h-[80px] w-[80px] items-center justify-center rounded-[20px] text-3xl select-none"
-          style={{
-            backgroundColor: finalFruit.color,
-            ...FRUIT_STYLE,
-          }}
-        >
-          {finalFruit.emoji}
-        </motion.div>
-      </div>
-    );
-  },
-);
-
-SmoothSpinningReel.displayName = 'SmoothSpinningReel';
-
-function FruitSlots({
-  finalResults,
-  setFinalResults,
-}: {
-  finalResults: number[];
-  setFinalResults: (result: number[]) => void;
-}) {
-  const [isDragAtEnd, setIsDragAtEnd] = useState(false);
-  const [isSpinning, setIsSpinning] = useState(false);
-  const [borderColors, setBorderColors] = useState([...DEFAULT_BORDER_COLORS]);
-  const [dragProgress, setDragProgress] = useState(0);
-  const [isResetting, setIsResetting] = useState(false);
-  const constraintsRef = useRef(null);
-  const dragButtonRef = useRef(null);
-  const controls = useAnimation();
-  const previousFinalResults = usePrevious(finalResults);
-
-  // Set initial position
-  useEffect(() => {
-    controls.set({ x: 0 });
-  }, [controls]);
-
-  const handleReset = useCallback(() => {
-    setIsResetting(true);
-    setIsSpinning(false);
-    setBorderColors([...DEFAULT_BORDER_COLORS]);
-    setDragProgress(0);
-    setIsDragAtEnd(false);
-    controls.set({ x: 0 });
-    setFinalResults([0, 1, 2]);
-    setTimeout(() => setIsResetting(false), 50);
-  }, [controls, setFinalResults]);
-
-  const handleSpin = useCallback(() => {
-    if (isSpinning) return;
-
-    setIsSpinning(true);
-    setBorderColors([...DEFAULT_BORDER_COLORS]);
-
-    const results = Array.from({ length: 3 }, () => Math.floor(Math.random() * baseFruits.length));
-
-    setFinalResults(results);
-
-    setTimeout(() => {
-      // Update border colors
-      results.forEach((resultIndex, slotIndex) => {
-        setTimeout(() => {
-          setBorderColors((prev) => {
-            const newColors = [...prev];
-            newColors[slotIndex] = baseFruits[resultIndex].color;
-            return newColors;
-          });
-        }, slotIndex * 300);
-      });
-
-      // Auto reset after 3 seconds
-      setTimeout(() => {
-        handleReset();
-      }, 3000);
-    }, 4500);
-  }, [isSpinning, setFinalResults, handleReset]);
-
-  const handleDrag = useCallback(
-    (_: unknown, info: { offset: { x: number } }) => {
-      if (!constraintsRef.current || !dragButtonRef.current) return;
-
-      const container = constraintsRef.current as HTMLElement;
-      const button = dragButtonRef.current as HTMLElement;
-
-      const maxOffset = container.offsetWidth - button.offsetWidth;
-      const progress = Math.min(Math.max(info.offset.x / maxOffset, 0), 1);
-      setDragProgress(progress);
-
-      // Check if the current offset is at or very close to the end (within 5px)
-      const isAtEnd = info.offset.x >= maxOffset - 5;
-
-      if (isAtEnd && !isDragAtEnd) {
-        setIsDragAtEnd(true);
-      } else if (!isAtEnd && isDragAtEnd) {
-        setIsDragAtEnd(false);
-      }
-    },
-    [isDragAtEnd],
-  );
-
-  const getButtonStyles = useMemo(() => {
-    if (isSpinning) return BUTTON_STYLES.spinning;
-    if (isDragAtEnd) return BUTTON_STYLES.atEnd;
-    return BUTTON_STYLES.default;
-  }, [isSpinning, isDragAtEnd]);
-
-  const springTransition = useMemo(
-    () => ({
-      type: 'spring' as const,
-      bounce: 0.2,
-      duration: 0.45,
-    }),
-    [],
-  );
-
-  const handleDragEnd = useCallback(() => {
-    if (isDragAtEnd) {
-      handleSpin();
-      // Reset the button position when user releases at the end
-      controls.start({
-        x: 0,
-        transition: springTransition,
-      });
-      setIsDragAtEnd(false);
-      setTimeout(() => setDragProgress(0), 100);
-    } else {
-      // Reset button position to start when drag doesn't reach the end
-      controls.start({
-        x: 0,
-        transition: springTransition,
-      });
-      // Animate the progress to match the button's reset animation
-      animate(dragProgress, 0, {
-        type: 'spring',
-        bounce: 0.2,
-        duration: 0.45,
-        onUpdate: (latest) => setDragProgress(latest),
-      });
-    }
-  }, [isDragAtEnd, handleSpin, controls, springTransition, dragProgress]);
-
-  return (
-    <div className="flex w-full flex-col gap-24">
-      <div className="flex flex-col gap-4">
-        <div className="flex justify-between">
-          {[0, 1, 2].map((idx) => (
-            <div key={idx} className="flex flex-col items-center gap-6">
-              <SlotReel
-                key={idx}
-                fruits={baseFruits}
-                isSpinning={isSpinning}
-                finalResult={finalResults[idx]}
-                initialResult={previousFinalResults?.[idx] ?? 0}
-                delay={idx * 0.2}
-                borderColor={borderColors[idx]}
-                shouldTransitionBorder={!isResetting}
-              />
             </div>
           ))}
-        </div>
+        </motion.div>
+      )}
+    </div>
+  );
+}
+
+export function FruitSpin() {
+  const [results, setResults] = useState<number[] | null>(null);
+  const [revealedCount, setRevealedCount] = useState(0);
+  const [isDragAtEnd, setIsDragAtEnd] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const x = useMotionValue(0);
+  const isSpinning = results !== null;
+
+  const maxOffset = () => trackRef.current!.offsetWidth - buttonRef.current!.offsetWidth;
+
+  // The fill has the track's color, so it wipes out the label as the button passes over it.
+  const fillWidth = useTransform(x, (latest) => {
+    if (!trackRef.current || !buttonRef.current) return '0%';
+    return `${Math.min(Math.max(latest / maxOffset(), 0), 1) * 100}%`;
+  });
+
+  const spin = () => {
+    const next = Array.from({ length: 3 }, () => Math.floor(Math.random() * fruits.length));
+    setResults(next);
+
+    setTimeout(() => {
+      next.forEach((_, idx) => setTimeout(() => setRevealedCount(idx + 1), idx * 300));
+
+      setTimeout(() => {
+        setResults(null);
+        setRevealedCount(0);
+      }, 3000);
+    }, 4500);
+  };
+
+  const buttonStyle = isSpinning
+    ? BUTTON_STYLES.spinning
+    : isDragAtEnd
+      ? BUTTON_STYLES.atEnd
+      : BUTTON_STYLES.default;
+
+  return (
+    <div className="my-8 flex w-[320px] flex-col gap-24">
+      <div className="flex justify-between">
+        {[0, 1, 2].map((idx) => (
+          <Reel
+            key={idx}
+            index={idx}
+            result={results?.[idx] ?? null}
+            isRevealed={idx < revealedCount}
+          />
+        ))}
       </div>
       <div className="rounded-full bg-[#f7f7f7] p-1">
-        <div ref={constraintsRef} className="relative">
+        <div ref={trackRef} className="relative">
           {!isSpinning && (
             <TextShimmer
               duration={1.5}
               spread={3}
               className={cn(
-                'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold select-none',
+                'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-medium select-none',
                 'dark:[--base-color:#b3b3b3] dark:[--base-gradient-color:#e0e0e0]',
               )}
             >
               Drag to Spin
             </TextShimmer>
           )}
-          <div
-            className="absolute top-1/2 h-[32px] -translate-y-1/2 rounded-full bg-[#f7f7f7]"
-            style={{
-              width: `${dragProgress * 100}%`,
-              left: 0,
-            }}
+          <motion.div
+            className="absolute top-1/2 left-0 h-[32px] -translate-y-1/2 rounded-full bg-[#f7f7f7]"
+            style={{ width: fillWidth }}
           />
           <motion.button
-            ref={dragButtonRef}
+            ref={buttonRef}
             drag={isSpinning ? false : 'x'}
             dragDirectionLock
-            dragConstraints={constraintsRef}
+            dragConstraints={trackRef}
             dragElastic={0.05}
             dragMomentum={false}
-            onDrag={handleDrag}
-            onDragEnd={handleDragEnd}
-            animate={controls}
-            style={getButtonStyles}
+            onDrag={(_, info) => setIsDragAtEnd(info.offset.x >= maxOffset() - 5)}
+            onDragEnd={() => {
+              if (isDragAtEnd) spin();
+              setIsDragAtEnd(false);
+              animate(x, 0, SPRING);
+            }}
+            style={{ x, ...buttonStyle }}
             className="flex h-[36px] w-[36px] items-center justify-center rounded-full shadow-xs hover:cursor-grab active:cursor-grabbing"
           >
             <ArrowPathRightFilled className="size-5" />
           </motion.button>
         </div>
       </div>
-    </div>
-  );
-}
-
-export function FruitSpin() {
-  const [finalResults, setFinalResults] = useState([0, 1, 2]);
-
-  return (
-    <div className="my-8 flex w-[320px]">
-      <FruitSlots finalResults={finalResults} setFinalResults={setFinalResults} />
     </div>
   );
 }

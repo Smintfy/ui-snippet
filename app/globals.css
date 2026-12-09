@@ -23,7 +23,6 @@
   --color-secondary: var(--secondary);
   --color-tertiary: var(--tertiary);
   --color-border: var(--border);
-  --color-accent: var(--accent);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -33,13 +32,68 @@
   --secondary: oklch(0.442 0 0);
   --tertiary: oklch(0.556 0 0);
   --border: oklch(0.922 0 0);
-  --accent: oklch(0.976 0 0);
+
+  /* A device with no touch input has no pull to refresh, so the page does not bounce at its top and bottom. The sideways overscroll stays, because a swipe goes back or forward in the history. */
+  @media not (any-pointer: coarse) {
+    overscroll-behavior-y: none;
+  }
 }
 
 body {
   background: var(--background);
   color: var(--primary);
   font-family: var(--font-inter), var(--font-geist-mono), Arial, Helvetica, sans-serif;
+}
+
+/* macOS draws its overlay scrollbar on top of the page, so the thumb covered the fixed header bar. A styled scrollbar is a classic one beside the page instead, and the track margin keeps the thumb below the header's h-13. An empty track stays on pages that don't scroll, so the content doesn't shift between pages; Chrome reserves no scrollbar-gutter here. Firefox ignores the ::-webkit-scrollbar rules and keeps its overlay scrollbar. */
+@media not (any-pointer: coarse) {
+  html {
+    overflow-y: scroll;
+  }
+
+  html::-webkit-scrollbar {
+    width: 12px;
+  }
+
+  /* The header bar can't paint into the scrollbar's column, so the scrollbar draws the rest of its bottom border while the bar shows. */
+  html:has([data-stuck])::-webkit-scrollbar {
+    background: linear-gradient(
+      transparent calc(--spacing(13) - 1px),
+      var(--color-border) 0 --spacing(13),
+      transparent 0
+    );
+  }
+
+  html::-webkit-scrollbar-track {
+    margin-top: --spacing(13);
+  }
+
+  html::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background: rgb(0 0 0 / 0.35) padding-box;
+  }
+
+  html::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(0 0 0 / 0.5);
+  }
+}
+
+/* While the header row is stuck, its logo is fixed, like the bar behind it, so an overscroll on a touch device moves neither of them. Before the row sticks, the logo stays in the row and moves with the page. The row unsticks a frame before data-stuck goes away, so the animation keeps the fixed logo where the row would put it: the row has mt-24 and sticks 1px above the top, and its pt-4 puts the logo below that. A browser without scroll-driven animations keeps the logo in the row. */
+@supports (animation-timeline: scroll()) {
+  [data-stuck] .header-logo {
+    position: fixed;
+    top: calc(--spacing(4) - 1px);
+    animation: header-logo-rise auto linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 calc(--spacing(24) + 1px);
+  }
+}
+
+@keyframes header-logo-rise {
+  from {
+    transform: translateY(calc(--spacing(24) + 1px));
+  }
 }
 
 @keyframes fastPulse {

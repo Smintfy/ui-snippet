@@ -1,14 +1,14 @@
 import { RefObject, useEffect, useState } from 'react';
 
 const useMeasure = ({ ref }: { ref: RefObject<null> }) => {
-  const [height, setHeight] = useState(0);
+  const [size, setSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const rect = entry.target.getBoundingClientRect();
 
-        setHeight(rect.height);
+        setSize({ width: rect.width, height: rect.height });
       }
     });
 
@@ -19,7 +19,7 @@ const useMeasure = ({ ref }: { ref: RefObject<null> }) => {
     return () => observer.disconnect();
   }, [ref]);
 
-  return { height };
+  return size;
 };
 
 export default useMeasure;

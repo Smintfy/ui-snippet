@@ -42,7 +42,7 @@ const extendedFruits = Array.from({ length: TOTAL_CYCLES }, () => fruits).flat()
 // An 80px tile plus the 8px gap between tiles.
 const TILE_PITCH = 88;
 
-const TILE_CLASS = 'flex h-[80px] w-[80px] items-center justify-center rounded-[20px] text-3xl';
+const TILE_CLASS = 'flex size-20 items-center justify-center rounded-[20px] text-3xl';
 
 const FRUIT_STYLE = {
   willChange: 'transform',
@@ -169,7 +169,7 @@ export function FruitSpin() {
       : BUTTON_STYLES.default;
 
   return (
-    <div className="my-8 flex w-[320px] flex-col gap-24">
+    <div className="my-8 flex w-80 flex-col gap-24">
       <div className="flex justify-between">
         {[0, 1, 2].map((idx) => (
           <Reel
@@ -195,7 +195,7 @@ export function FruitSpin() {
             </TextShimmer>
           )}
           <motion.div
-            className="absolute top-1/2 left-0 h-[32px] -translate-y-1/2 rounded-full bg-[#f7f7f7]"
+            className="absolute top-1/2 left-0 h-8 -translate-y-1/2 rounded-full bg-[#f7f7f7]"
             style={{ width: fillWidth }}
           />
           <motion.button
@@ -212,7 +212,7 @@ export function FruitSpin() {
               animate(x, 0, SPRING);
             }}
             style={{ x, ...buttonStyle }}
-            className="flex h-[36px] w-[36px] items-center justify-center rounded-full shadow-xs hover:cursor-grab active:cursor-grabbing"
+            className="flex size-9 items-center justify-center rounded-full shadow-xs hover:cursor-grab active:cursor-grabbing"
           >
             <ArrowPathRightFilled className="size-5" />
           </motion.button>

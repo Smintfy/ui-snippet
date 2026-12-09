@@ -18,7 +18,7 @@ function Separator() {
 
 function AnimatedNumber({ value, placeholder }: AnimatedNumberProps) {
   return (
-    <div className="relative flex h-[40px] w-[32px] items-center justify-center overflow-hidden">
+    <div className="relative flex h-10 w-8 items-center justify-center overflow-hidden">
       <AnimatePresence initial={false} mode="wait">
         <motion.span
           key={value}
@@ -40,7 +40,7 @@ function Slot(props: SlotProps & { isShaking?: boolean; isVerifying: boolean; de
     <motion.div
       layout
       className={cn(
-        'relative flex h-[40px] w-[36px] items-center justify-center rounded-[10px] bg-[#f7f7f7] text-base font-medium text-[#232323]',
+        'relative flex h-10 w-9 items-center justify-center rounded-[10px] bg-[#f7f7f7] text-base font-medium text-[#232323]',
         props.isVerifying && 'fast-pulse text-[#232323]/60 duration-100',
       )}
       style={{
@@ -175,12 +175,12 @@ export function FamilyStyleOTP() {
           Resend
         </button>
       </span>
-      <div className="mb-12 h-[28px]">
+      <div className="mb-12 h-7">
         <AnimatePresence mode="wait" initial={false}>
           {errorMessage && (
             <motion.p
               key="error-message"
-              className="flex h-[28px] w-fit items-center rounded-full bg-rose-50 px-2.5 text-[13px] font-medium text-rose-500"
+              className="flex h-7 w-fit items-center rounded-full bg-rose-50 px-2.5 text-[13px] font-medium text-rose-500"
               initial={{ scale: 0.2, opacity: 0, x: -80 }}
               animate={{ scale: 1, opacity: 1, x: 0 }}
               exit={{ scale: 0.2, opacity: 0, x: -80 }}
@@ -197,7 +197,7 @@ export function FamilyStyleOTP() {
         disabled={value.length !== 6 || isVerifying}
         onClick={handleSubmit}
         className={cn(
-          'flex h-[40px] w-full cursor-pointer items-center justify-center rounded-full bg-blue-400 font-medium select-none data-disabled:cursor-not-allowed',
+          'flex h-10 w-full cursor-pointer items-center justify-center rounded-full bg-blue-400 font-medium select-none data-disabled:cursor-not-allowed',
           'transform transition-transform duration-200 ease-out not-data-disabled:hover:scale-97 not-data-disabled:active:scale-97',
           isVerifying
             ? 'text-[#b3b3b3] data-disabled:bg-[#f0f0f0]'

@@ -4,7 +4,7 @@ export default function Footer() {
   return (
     <footer className="mb-8 flex justify-between text-xs text-[#b3b3b3]">
       <div className="flex items-center gap-0.5">
-        <div className="flex h-[18px] w-[18px] items-center">
+        <div className="flex size-4.5 items-center">
           <svg
             className="cursor-pointer transition delay-200 duration-300 ease-in-out hover:scale-110 hover:rotate-10"
             width="16"

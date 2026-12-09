@@ -56,7 +56,7 @@ export async function ComponentContainer({
         {tags.map((tag) => (
           <span
             key={tag}
-            className="text-secondary flex h-[20px] items-center rounded-full border px-[6px] text-xs"
+            className="text-secondary flex h-5 items-center rounded-full border px-1.5 text-xs"
           >
             {tag}
           </span>

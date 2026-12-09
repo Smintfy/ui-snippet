@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title: 'uisnippet',
   description: 'A playground for interaction and motion experiments, by smintfy.',
   openGraph: {
-    url: 'https://www.uisnippet.dev',
+    url: 'https://snippet.smintfy.com',
     siteName: 'UI Snippet',
     description: 'A playground for interaction and motion experiments, by smintfy.',
     images: [

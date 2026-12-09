@@ -186,10 +186,7 @@ export function FruitSpin() {
             <TextShimmer
               duration={1.5}
               spread={3}
-              className={cn(
-                'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-medium select-none',
-                'dark:[--base-color:#b3b3b3] dark:[--base-gradient-color:#e0e0e0]',
-              )}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-medium select-none [--base-color:#b3b3b3] [--base-gradient-color:#e0e0e0]"
             >
               Drag to Spin
             </TextShimmer>

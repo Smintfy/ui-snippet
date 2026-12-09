@@ -1,5 +1,6 @@
 import { Geist_Mono, Inter } from 'next/font/google';
 
+import { TooltipProvider } from '@/components/ui/tooltip';
 import type { Metadata } from 'next';
 import { cn } from '@/lib/utils';
 import { Toaster } from 'sonner';
@@ -49,7 +50,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={cn(inter.variable, geistMono.variable, 'antialiased')}>
         <Toaster duration={6000} />
-        {children}
+        <TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>
   );

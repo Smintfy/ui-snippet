@@ -1,4 +1,5 @@
 import { PromptMenu } from '@/components/ui/prompt-menu';
+import { IconTooltip } from '@/components/ui/tooltip';
 import type { Snippet } from '@/components/snippets';
 import { SquareArrowOutUpRight } from 'lucide-react';
 import { readFile } from 'node:fs/promises';
@@ -34,12 +35,15 @@ export async function ComponentContainer({
         <div className="flex w-full items-center justify-between rounded-t-xl border-b bg-neutral-50 px-3 py-2">
           <p className="text-tertiary font-mono text-xs">{slug}.tsx</p>
           <div className="flex items-center gap-1">
-            <Link
-              href={`/${slug}`}
-              className="text-tertiary hover:text-primary flex size-6 cursor-pointer items-center justify-center rounded transition-colors hover:bg-neutral-100"
-            >
-              <SquareArrowOutUpRight className="size-3.5" />
-            </Link>
+            <IconTooltip label="Open on its own page">
+              <Link
+                href={`/${slug}`}
+                aria-label="Open on its own page"
+                className="text-tertiary hover:text-primary flex size-6 cursor-pointer items-center justify-center rounded transition-colors hover:bg-neutral-100"
+              >
+                <SquareArrowOutUpRight className="size-3.5" />
+              </Link>
+            </IconTooltip>
             <PromptMenu name={name} prompt={prompt} />
           </div>
         </div>

@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from 'motion/react';
 import { OTPInput, SlotProps } from 'input-otp';
+import { Button } from '@base-ui/react/button';
 import { useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -190,15 +191,17 @@ export function FamilyStyleOTP() {
           )}
         </AnimatePresence>
       </div>
-      <button
+      {/* Focus stays on the button while it is disabled for verifying, instead of dropping to the page. */}
+      <Button
+        focusableWhenDisabled
         disabled={value.length !== 6 || isVerifying}
         onClick={handleSubmit}
         className={cn(
-          'flex h-[40px] w-full cursor-pointer items-center justify-center rounded-full bg-blue-400 font-medium select-none disabled:cursor-not-allowed',
-          'transform transition-transform duration-200 ease-out hover:scale-97 active:scale-97 disabled:scale-100',
+          'flex h-[40px] w-full cursor-pointer items-center justify-center rounded-full bg-blue-400 font-medium select-none data-disabled:cursor-not-allowed',
+          'transform transition-transform duration-200 ease-out not-data-disabled:hover:scale-97 not-data-disabled:active:scale-97',
           isVerifying
-            ? 'text-[#b3b3b3] disabled:bg-[#f0f0f0]'
-            : 'text-white disabled:bg-blue-400/40',
+            ? 'text-[#b3b3b3] data-disabled:bg-[#f0f0f0]'
+            : 'text-white data-disabled:bg-blue-400/40',
         )}
       >
         <AnimatePresence>
@@ -236,7 +239,7 @@ export function FamilyStyleOTP() {
             <span>Submit</span>
           )}
         </AnimatePresence>
-      </button>
+      </Button>
     </div>
   );
 }

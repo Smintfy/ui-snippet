@@ -44,7 +44,8 @@ export function PromptMenu({ name, prompt }: { name: string; prompt: string }) {
 
   return (
     <>
-      <Menu.Root>
+      {/* Not modal, so the menu doesn't lock page scroll. Base UI's lock keeps an empty scrollbar column that shows as a white strip beside the dialog opened from here (see the scroll lock in globals.css). */}
+      <Menu.Root modal={false}>
         <IconTooltip label="More actions">
           <Menu.Trigger
             ref={triggerRef}

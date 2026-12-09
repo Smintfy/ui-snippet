@@ -55,11 +55,12 @@ body {
 /* macOS draws its overlay scrollbar on top of the page, so the thumb covered the fixed header bar. A styled scrollbar is a classic one beside the page instead, and the track margin keeps the thumb below the header's h-13. An empty track stays on pages that don't scroll, so the content doesn't shift between pages; Chrome reserves no scrollbar-gutter here. Firefox ignores the ::-webkit-scrollbar rules and keeps its overlay scrollbar. */
 @media not (any-pointer: coarse) {
   html {
+    --scrollbar-size: 12px;
     overflow-y: scroll;
   }
 
   html::-webkit-scrollbar {
-    width: 12px;
+    width: var(--scrollbar-size);
   }
 
   /* The header bar can't paint into the scrollbar's column, so the scrollbar draws the rest of its bottom border while the bar shows. */
@@ -85,10 +86,24 @@ body {
     background-color: rgb(0 0 0 / 0.5);
   }
 
-  /* A dialog's fixed backdrop can't paint over the page's scrollbar, and Base UI keeps that column while it locks scrolling, so the empty column takes the backdrop's tint. */
-  html[data-base-ui-scroll-locked]::-webkit-scrollbar {
-    background: var(--color-backdrop);
+  /* The scroll lock below hides the scrollbar, so the body takes its width as padding and the page doesn't shift. A kept, empty scrollbar column would show as a strip beside the backdrop: fixed elements can't paint into it, and Chrome doesn't repaint it when the page background changes, so it can't fade with the backdrop. */
+  @supports selector(::-webkit-scrollbar) {
+    html:has(.bg-backdrop) body {
+      padding-right: var(--scrollbar-size);
+    }
   }
+
+  /* Firefox ignores the styled scrollbar, so its width is unknown here. It keeps the column instead, which is empty with its default overlay scrollbar. */
+  @supports not selector(::-webkit-scrollbar) {
+    html:has(.bg-backdrop) {
+      scrollbar-gutter: stable;
+    }
+  }
+}
+
+/* While a dialog's backdrop is mounted, including its exit fade, the page doesn't scroll. Base UI sees the page already locked and leaves it alone, so it doesn't add its own scrollbar column. */
+html:has(.bg-backdrop) {
+  overflow: hidden;
 }
 
 /* While the header row is stuck, its logo is fixed, like the bar behind it, so an overscroll on a touch device moves neither of them. Before the row sticks, the logo stays in the row and moves with the page. The row unsticks a frame before data-stuck goes away, so the animation keeps the fixed logo where the row would put it: the row has mt-24 and sticks 1px above the top, and its pt-4 puts the logo below that. A browser without scroll-driven animations keeps the logo in the row. */

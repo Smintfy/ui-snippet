@@ -2,15 +2,16 @@
 
 'use client';
 
-import { useIsMounted } from '@/hooks/use-mounted';
-import { useIsSticky } from '@/hooks/use-sticky';
+import { useStickyState } from '@/hooks/use-sticky';
 import { cn } from '@/lib/utils';
 import { useRef } from 'react';
 
 export default function StickyHeader() {
   const stickyRef = useRef<HTMLDivElement>(null!);
-  const isSticky = useIsSticky(stickyRef);
-  const isMounted = useIsMounted();
+  const sticky = useStickyState(stickyRef);
+  // Until the row is measured it stays in the page flow, so the logo never sticks without the bar behind it.
+  const isMounted = sticky !== null;
+  const isSticky = sticky?.isSticky ?? false;
 
   return (
     <>
@@ -22,7 +23,8 @@ export default function StickyHeader() {
       >
         <div
           className={cn(
-            'absolute inset-0 border-b bg-white/80 backdrop-blur-lg transition-opacity duration-100 ease-in-out',
+            'absolute inset-0 border-b bg-white/80 backdrop-blur-lg',
+            sticky?.animate && 'transition-opacity duration-100 ease-in-out',
             isSticky ? 'opacity-100' : 'opacity-0',
           )}
         />

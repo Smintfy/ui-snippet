@@ -1,25 +1,25 @@
-import { type RefObject, useEffect, useState } from 'react';
+import { type RefObject, useLayoutEffect, useState } from 'react';
 
-export function useIsSticky<T extends HTMLElement>(ref: RefObject<T>) {
-  const [isSticky, setIsSticky] = useState(false);
+// null until the element is measured on the client. `animate` is false for the first measurement, so a reload that restores a scrolled page shows the stuck state at once instead of fading it in over the content.
+export type StickyState = { isSticky: boolean; animate: boolean } | null;
 
-  useEffect(() => {
+export function useStickyState<T extends HTMLElement>(ref: RefObject<T>): StickyState {
+  const [state, setState] = useState<StickyState>(null);
+
+  useLayoutEffect(() => {
     const current = ref.current;
-    if (!current) return;
+
+    // The element sticks 1px above the viewport, so it's stuck exactly when its top is above the viewport.
+    setState({ isSticky: current.getBoundingClientRect().top < 0, animate: false });
 
     const observer = new IntersectionObserver(
-      ([entry]) => setIsSticky((entry?.intersectionRatio ?? 1) < 1),
-      {
-        threshold: [1],
-      },
+      ([entry]) => setState({ isSticky: (entry?.intersectionRatio ?? 1) < 1, animate: true }),
+      { threshold: [1] },
     );
+    observer.observe(current);
 
-    observer.observe(current as T);
+    return () => observer.disconnect();
+  }, [ref]);
 
-    return () => {
-      observer.unobserve(current as T);
-    };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  return isSticky;
+  return state;
 }

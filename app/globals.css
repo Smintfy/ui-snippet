@@ -25,6 +25,11 @@
   --color-border: var(--border);
   --color-backdrop: var(--backdrop);
   --font-mono: var(--font-geist-mono);
+  --shadow-popover:
+    0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 16px -4px rgb(0 0 0 / 0.08), 0 2px 4px -1px rgb(0 0 0 / 0.04);
+  --shadow-dialog:
+    0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -12px rgb(0 0 0 / 0.18),
+    0 12px 24px -6px rgb(0 0 0 / 0.06);
 }
 
 :root {

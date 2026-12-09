@@ -47,7 +47,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="styled-scrollbar">
       <body className={cn(inter.variable, geistMono.variable, 'antialiased')}>
         <Toaster duration={6000} />
         <TooltipProvider>{children}</TooltipProvider>

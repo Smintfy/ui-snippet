@@ -52,15 +52,31 @@ body {
   font-family: var(--font-inter), var(--font-geist-mono), Arial, Helvetica, sans-serif;
 }
 
-/* macOS draws its overlay scrollbar on top of the page, so the thumb covered the fixed header bar. A styled scrollbar is a classic one beside the page instead, and the track margin keeps the thumb below the header's h-13. An empty track stays on pages that don't scroll, so the content doesn't shift between pages; Chrome reserves no scrollbar-gutter here. Firefox ignores the ::-webkit-scrollbar rules and keeps its overlay scrollbar. */
+/* A classic scrollbar beside the content with a slim round thumb, for the page and for scrolling panels like the prompt dialog. Touch devices keep their native overlay scrollbar, and Firefox ignores these rules and keeps its own. */
+@utility styled-scrollbar {
+  @media not (any-pointer: coarse) {
+    --scrollbar-size: 12px;
+
+    &::-webkit-scrollbar {
+      width: var(--scrollbar-size);
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border: 3px solid transparent;
+      border-radius: 9999px;
+      background: rgb(0 0 0 / 0.35) padding-box;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background-color: rgb(0 0 0 / 0.5);
+    }
+  }
+}
+
+/* macOS draws its overlay scrollbar on top of the page, so the thumb covered the fixed header bar. The page uses styled-scrollbar instead, and the track margin keeps the thumb below the header's h-13. An empty track stays on pages that don't scroll, so the content doesn't shift between pages; Chrome reserves no scrollbar-gutter here. */
 @media not (any-pointer: coarse) {
   html {
-    --scrollbar-size: 12px;
     overflow-y: scroll;
-  }
-
-  html::-webkit-scrollbar {
-    width: var(--scrollbar-size);
   }
 
   /* The header bar can't paint into the scrollbar's column, so the scrollbar draws the rest of its bottom border while the bar shows. */
@@ -74,16 +90,6 @@ body {
 
   html::-webkit-scrollbar-track {
     margin-top: --spacing(13);
-  }
-
-  html::-webkit-scrollbar-thumb {
-    border: 3px solid transparent;
-    border-radius: 9999px;
-    background: rgb(0 0 0 / 0.35) padding-box;
-  }
-
-  html::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(0 0 0 / 0.5);
   }
 
   /* The scroll lock below hides the scrollbar, so the body takes its width as padding and the page doesn't shift. A kept, empty scrollbar column would show as a strip beside the backdrop: fixed elements can't paint into it, and Chrome doesn't repaint it when the page background changes, so it can't fade with the backdrop. */

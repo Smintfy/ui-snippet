@@ -99,7 +99,7 @@ export function PromptMenu({ name, prompt }: { name: string; prompt: string }) {
                 </Dialog.Close>
               </IconTooltip>
             </div>
-            <pre className="text-secondary overflow-y-auto p-4 font-mono text-xs leading-relaxed wrap-break-word whitespace-pre-wrap">
+            <pre className="text-secondary styled-scrollbar overflow-y-auto p-4 font-mono text-xs leading-relaxed wrap-break-word whitespace-pre-wrap">
               {prompt}
             </pre>
           </Dialog.Popup>

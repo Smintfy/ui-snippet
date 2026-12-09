@@ -1,4 +1,4 @@
-import { PromptPanel } from '@/components/ui/prompt-panel';
+import { PromptMenu } from '@/components/ui/prompt-menu';
 import type { Snippet } from '@/components/snippets';
 import { SquareArrowOutUpRight } from 'lucide-react';
 import { readFile } from 'node:fs/promises';
@@ -33,17 +33,19 @@ export async function ComponentContainer({
       <div className="mt-6 flex flex-col items-center justify-center rounded-xl border">
         <div className="flex w-full items-center justify-between rounded-t-xl border-b bg-neutral-50 px-3 py-2">
           <p className="text-tertiary font-mono text-xs">{slug}.tsx</p>
-          <Link
-            href={`/${slug}`}
-            className="text-tertiary hover:text-primary flex size-6 cursor-pointer items-center justify-center rounded transition-colors hover:bg-neutral-100"
-          >
-            <SquareArrowOutUpRight className="size-3.5" />
-          </Link>
+          <div className="flex items-center gap-1">
+            <Link
+              href={`/${slug}`}
+              className="text-tertiary hover:text-primary flex size-6 cursor-pointer items-center justify-center rounded transition-colors hover:bg-neutral-100"
+            >
+              <SquareArrowOutUpRight className="size-3.5" />
+            </Link>
+            <PromptMenu name={name} prompt={prompt} />
+          </div>
         </div>
         <div className="relative flex w-full justify-center px-6 py-16 md:px-0">
           <Component />
         </div>
-        <PromptPanel name={name} prompt={prompt} />
       </div>
       <div className="mt-4 flex gap-2">
         {tags.map((tag) => (

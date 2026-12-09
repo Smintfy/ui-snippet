@@ -43,7 +43,7 @@ export async function ComponentContainer({
         <div className="relative flex w-full justify-center px-6 py-16 md:px-0">
           <Component />
         </div>
-        <PromptPanel prompt={prompt} />
+        <PromptPanel name={name} prompt={prompt} />
       </div>
       <div className="mt-4 flex gap-2">
         {tags.map((tag) => (

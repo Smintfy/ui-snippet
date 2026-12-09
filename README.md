@@ -7,7 +7,7 @@
 
 # Snippet
 
-Collections of ui components built by smintfy. Feel free to play with them.
+A playground for interaction and motion experiments, by smintfy. Feel free to play with them.
 
 ## Tech Stack
 
@@ -60,13 +60,13 @@ cd ui-snippet
 Install dependencies
 
 ```bash
-npm install
+pnpm install
 ```
 
 Run the development server
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.

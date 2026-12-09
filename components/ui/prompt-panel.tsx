@@ -22,7 +22,7 @@ export function PromptPanel({ name, prompt }: { name: string; prompt: string }) 
         <CopyButton text={prompt} className="absolute top-3 right-3" />
       </div>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/20 backdrop-blur-xs transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+        <Dialog.Backdrop className="fixed inset-0 z-40 bg-backdrop backdrop-blur-xs transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 flex max-h-[min(720px,calc(100dvh-32px))] w-[calc(100vw-32px)] max-w-[640px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border bg-white shadow-xl transition-[opacity,scale] duration-200 ease-out data-[ending-style]:scale-96 data-[ending-style]:opacity-0 data-[starting-style]:scale-96 data-[starting-style]:opacity-0">
           <div className="flex items-center gap-2 border-b bg-neutral-50 py-2 pr-2 pl-4">
             <Dialog.Title className="text-sm font-medium">{name} prompt</Dialog.Title>

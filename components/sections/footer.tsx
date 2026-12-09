@@ -2,7 +2,7 @@ import Image from 'next/image';
 
 export default function Footer() {
   return (
-    <footer className="z-50 mb-8 flex justify-between text-xs text-[#b3b3b3]">
+    <footer className="mb-8 flex justify-between text-xs text-[#b3b3b3]">
       <div className="flex items-center gap-0.5">
         <div className="flex h-[18px] w-[18px] items-center">
           <svg

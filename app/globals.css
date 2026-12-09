@@ -23,6 +23,7 @@
   --color-secondary: var(--secondary);
   --color-tertiary: var(--tertiary);
   --color-border: var(--border);
+  --color-backdrop: var(--backdrop);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -32,6 +33,7 @@
   --secondary: oklch(0.442 0 0);
   --tertiary: oklch(0.556 0 0);
   --border: oklch(0.922 0 0);
+  --backdrop: rgb(0 0 0 / 0.2);
 
   /* A device with no touch input has no pull to refresh, so the page does not bounce at its top and bottom. The sideways overscroll stays, because a swipe goes back or forward in the history. */
   @media not (any-pointer: coarse) {
@@ -76,6 +78,11 @@ body {
 
   html::-webkit-scrollbar-thumb:hover {
     background-color: rgb(0 0 0 / 0.5);
+  }
+
+  /* A dialog's fixed backdrop can't paint over the page's scrollbar, and Base UI keeps that column while it locks scrolling, so the empty column takes the backdrop's tint. */
+  html[data-base-ui-scroll-locked]::-webkit-scrollbar {
+    background: var(--color-backdrop);
   }
 }
 

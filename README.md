@@ -7,7 +7,7 @@
 
 # Snippet
 
-Collections of ui components built by smintfy. Feel free to play with them.
+A playground for interaction and motion experiments, by smintfy. Feel free to play with them.
 
 ## Tech Stack
 

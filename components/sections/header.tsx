@@ -5,7 +5,7 @@ export default function Header() {
     <>
       <StickyHeader />
       <p className="text-tertiary mt-3 mb-24 text-sm">
-        Collections of ui components built by smintfy. Check out the repository{' '}
+        A playground for interaction and motion experiments, by smintfy. Check out the repository{' '}
         <a
           href="https://github.com/Smintfy/ui-snippet"
           target="_blank"

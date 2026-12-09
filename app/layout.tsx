@@ -16,11 +16,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: 'uisnippet',
-  description: 'Collections of ui components made by smintfy.',
+  description: 'A playground for interaction and motion experiments, by smintfy.',
   openGraph: {
     url: 'https://www.uisnippet.dev',
     siteName: 'UI Snippet',
-    description: 'Collections of ui components made by smintfy.',
+    description: 'A playground for interaction and motion experiments, by smintfy.',
     images: [
       {
         url: '/og-thumbnail.png',
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     site: '@smintfy',
     title: 'UI Snippet',
-    description: 'Collections of ui components made by smintfy.',
+    description: 'A playground for interaction and motion experiments, by smintfy.',
     images: ['/og-thumbnail.png'],
   },
 };

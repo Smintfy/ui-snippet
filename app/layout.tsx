@@ -1,6 +1,7 @@
 import { Geist_Mono, Inter } from 'next/font/google';
 
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { keepPageScroll } from '@/lib/page-scroll';
 import type { Metadata } from 'next';
 import { cn } from '@/lib/utils';
 import { Toaster } from 'sonner';
@@ -47,10 +48,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="styled-scrollbar">
+    <html lang="en">
       <body className={cn(inter.variable, geistMono.variable, 'antialiased')}>
         <Toaster duration={6000} />
-        <TooltipProvider>{children}</TooltipProvider>
+        <TooltipProvider>
+          <div className="styled-scrollbar outline-none" data-scroller tabIndex={-1}>
+            {children}
+          </div>
+          <script dangerouslySetInnerHTML={{ __html: `(${keepPageScroll})()` }} />
+        </TooltipProvider>
       </body>
     </html>
   );

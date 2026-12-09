@@ -40,7 +40,12 @@ export default function StickyHeader() {
             href="#"
             onClick={(e) => {
               e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              const scroller = e.currentTarget.closest('[data-scroller]');
+              const isScroller = scroller && getComputedStyle(scroller).overflowY !== 'visible';
+              (isScroller ? scroller : document.scrollingElement)?.scrollTo({
+                top: 0,
+                behavior: 'smooth',
+              });
             }}
           >
             <svg

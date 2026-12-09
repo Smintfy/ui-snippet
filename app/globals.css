@@ -43,10 +43,6 @@
   --tertiary: oklch(0.556 0 0);
   --border: oklch(0.922 0 0);
   --backdrop: rgb(0 0 0 / 0.2);
-
-  @media not (any-pointer: coarse) {
-    overscroll-behavior-y: none;
-  }
 }
 
 body {
@@ -76,48 +72,37 @@ body {
 }
 
 @media not (any-pointer: coarse) {
+  /* The page scrolls inside [data-scroller], so the header bar and dialog backdrops can cover its scrollbar. Touch devices keep document scrolling, so their browser toolbar still collapses. Base UI's scroll lock backs off because <html> already reads as locked. */
   html {
-    overflow-y: scroll;
+    overflow: hidden;
   }
 
-  html:has([data-stuck])::-webkit-scrollbar {
-    background: linear-gradient(
-      transparent calc(var(--spacing-header) - 1px),
-      var(--color-border) 0 var(--spacing-header),
-      transparent 0
-    );
-  }
+  [data-scroller] {
+    height: 100dvh;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    overscroll-behavior-y: none;
 
-  html::-webkit-scrollbar-track {
-    margin-top: var(--spacing-header);
-  }
-
-  /* Fixed elements can't paint into a kept scrollbar column (scrollbar-gutter: stable), so the backdrop would leave a strip there. The body takes the hidden scrollbar's width as padding instead. */
-  @supports selector(::-webkit-scrollbar) {
-    html:has([data-scroll-lock]) body {
-      padding-right: var(--scrollbar-size);
+    &::-webkit-scrollbar-track {
+      margin-top: var(--spacing-header);
     }
   }
 
-  @supports not selector(::-webkit-scrollbar) {
-    html:has([data-scroll-lock]) {
-      scrollbar-gutter: stable;
-    }
+  html:has([data-scroll-lock]) [data-scroller] {
+    overflow-y: hidden;
   }
 }
 
-/* Base UI's scroll lock backs off when the page is already locked (isPageScrollLocked in its useScrollLock), so it doesn't add its own scrollbar column. */
-html:has([data-scroll-lock]) {
-  overflow: hidden;
-}
-
-@supports (animation-timeline: scroll()) {
-  [data-stuck] .header-logo {
-    position: fixed;
-    top: var(--spacing-header-inset);
-    animation: header-logo-rise auto linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 var(--spacing-header-offset);
+/* Touch overscroll moves sticky elements but not fixed ones, so the stuck logo is fixed like the bar behind it. */
+@media (any-pointer: coarse) {
+  @supports (animation-timeline: scroll()) {
+    [data-stuck] .header-logo {
+      position: fixed;
+      top: var(--spacing-header-inset);
+      animation: header-logo-rise auto linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 var(--spacing-header-offset);
+    }
   }
 }
 

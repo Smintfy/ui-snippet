@@ -416,11 +416,11 @@ function Sentence({
         aria-expanded={active}
         contentEditable={false}
         onClick={() => dispatch({ type: 'ask', phrase: index })}
-        className="-mx-0.5 cursor-pointer rounded-[3px] select-none"
+        className="-mx-px cursor-pointer rounded-[3px] select-none"
       >
         <span
           className={cn(
-            'rounded-[3px] box-decoration-clone px-0.5 py-px transition-colors',
+            'rounded-[3px] box-decoration-clone px-px py-px transition-colors',
             active ? 'bg-cyan-800 text-white' : 'bg-cyan-600/10 text-cyan-800',
           )}
         >

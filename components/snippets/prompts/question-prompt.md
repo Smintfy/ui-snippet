@@ -5,7 +5,7 @@ Build an AI chat composer in this project that asks follow-up questions before i
 - The composer is a light gray (`#f4f4f4`) rounded box. The message text sits at the top. A bottom row holds a round white attachment button (a paperclip icon) on the left and a round cyan Send button with an arrow-up icon on the right.
 - The prefilled message is "I’m looking for a rent in jakarta, 2 bedrooms." It is a mock: the message can take focus and a caret like an input, but it cannot be typed into or deleted. Its ambiguous phrases are "rent", "jakarta" and "2 bedrooms".
 - The menu floats above the composer, with the same width. It is white with rounded corners and a layered box-shadow whose first layer is a 1px ring (no CSS border). It has a small gray question header, three option rows, and a last row that is a text input ("Enter your own answer…"). The focused or hovered row gets the `#f4f4f4` background.
-- Use one accent color (Tailwind `cyan-800`) for the Send button, for the bold highlight background (white text), and for the text on the soft highlight. The soft highlight background is `cyan-600` at 10% opacity. Highlights hug the words with a small radius, 2px of horizontal and 1px of vertical padding. A matching negative margin keeps the words where the plain text had them.
+- Use one accent color (Tailwind `cyan-800`) for the Send button, for the bold highlight background (white text), and for the text on the soft highlight. The soft highlight background is `cyan-600` at 10% opacity. Highlights hug the words with a small radius and 1px of padding.
 - Reserve a fixed height for the whole component and pin the composer to the bottom. Position the menu absolutely above the composer, so that nothing moves when the menu appears.
 
 ## Behavior

@@ -94,6 +94,7 @@ type Action =
   | { type: 'send' }
   | { type: 'processed' }
   | { type: 'ask'; phrase: number }
+  | { type: 'step'; by: 1 | -1 }
   | { type: 'openField'; field: number | null }
   | { type: 'answer'; value: string }
   | { type: 'setOthers'; value: string }
@@ -139,9 +140,10 @@ function ask(phrase: number, answers: Answers): Asking {
   return { status: 'asking', phrase, field: null, focusRow, answers };
 }
 
-function nextPhrase(answers: Answers) {
+// Look only ahead, so a question skipped on the way doesn't come back after the next answer.
+function nextPhrase(answers: Answers, after: number) {
   const unanswered = phrases.findIndex(
-    ({ question }) => question.kind === 'choice' && !answers[question.id],
+    ({ question }, index) => index > after && question.kind === 'choice' && !answers[question.id],
   );
   return unanswered === -1
     ? phrases.findIndex(({ question }) => question.kind === 'group')
@@ -153,6 +155,13 @@ function answering(state: Asking, action: Action): State {
   switch (action.type) {
     case 'ask':
       return ask(action.phrase, state.answers);
+    case 'step': {
+      if (state.field !== null && action.by === -1) {
+        return answering(state, { type: 'openField', field: null });
+      }
+      const phrase = state.phrase + action.by;
+      return phrase in phrases ? ask(phrase, state.answers) : state;
+    }
     case 'openField': {
       if (question.kind !== 'group') return state;
       const focusRow =
@@ -164,7 +173,7 @@ function answering(state: Asking, action: Action): State {
     case 'answer': {
       if (question.kind === 'choice') {
         const answers = { ...state.answers, [question.id]: action.value };
-        return ask(nextPhrase(answers), answers);
+        return ask(nextPhrase(answers, state.phrase), answers);
       }
       if (state.field === null) return state;
       const { id } = question.fields[state.field];
@@ -208,7 +217,8 @@ const buttonContentHidden = { opacity: 0, scale: 0.6, filter: 'blur(2.5px)' };
 const menuHidden = { opacity: 0, scale: 0.95, filter: 'blur(2px)' };
 const menuContentHidden = { opacity: 0, scale: 0.98, filter: 'blur(2px)' };
 
-const arrowSteps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
+const rowSteps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
+const questionSteps: Record<string, 1 | -1> = { ArrowLeft: -1, ArrowRight: 1 };
 // How long a digit-picked row shows as focused before the menu moves on.
 const shortcutPickDelay = 200;
 
@@ -250,7 +260,7 @@ function MenuPanel({
       return;
     }
     const rows = [...event.currentTarget.querySelectorAll<HTMLElement>('button, input')];
-    const step = arrowSteps[event.key];
+    const step = rowSteps[event.key];
     if (step) {
       event.preventDefault();
       const current = rows.findIndex((row) => row === document.activeElement);
@@ -428,11 +438,20 @@ function QuestionMenu({ state, dispatch }: { state: Asking; dispatch: Dispatch<A
   const { question } = phrases[state.phrase];
   const shared = { answers: state.answers, focusRow: state.focusRow, dispatch };
 
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const by = questionSteps[event.key];
+    // Inside an input the left and right arrows move the caret.
+    if (!by || event.target instanceof HTMLInputElement) return;
+    event.preventDefault();
+    dispatch({ type: 'step', by });
+  }
+
   return (
     <motion.div
       initial={menuHidden}
       animate={visible}
       exit={menuHidden}
+      onKeyDown={onKeyDown}
       className="absolute inset-x-0 bottom-full mb-3.5 origin-bottom rounded-xl bg-white p-2 text-sm shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_8px_16px_-4px_rgba(0,0,0,0.06),0_2px_4px_-1px_rgba(0,0,0,0.04)]"
     >
       <AnimatePresence mode="popLayout" initial={false}>

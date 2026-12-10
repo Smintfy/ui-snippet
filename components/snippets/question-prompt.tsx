@@ -6,13 +6,15 @@ import {
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
+  type RefObject,
   useEffect,
   useId,
+  useLayoutEffect,
   useReducer,
   useRef,
   useState,
 } from 'react';
-import { AnimatePresence, motion, MotionConfig, useIsPresent } from 'motion/react';
+import { AnimatePresence, motion, MotionConfig, useIsPresent, type Variants } from 'motion/react';
 import { ArrowUp, CornerDownLeft, Paperclip, Square } from 'lucide-react';
 import { TextShimmer } from '@/components/ui/text-shimmer';
 import { Tooltip } from '@base-ui/react/tooltip';
@@ -88,7 +90,13 @@ interface Asking {
   answers: Answers;
 }
 
-type State = { status: 'idle' } | { status: 'processing' } | { status: 'highlighted' } | Asking;
+type State =
+  // refilled: the demo put the message back after sending it.
+  | { status: 'idle'; refilled?: boolean }
+  | { status: 'processing' }
+  | { status: 'highlighted' }
+  | Asking
+  | { status: 'sent' };
 
 type Action =
   | { type: 'send' }
@@ -99,11 +107,13 @@ type Action =
   | { type: 'answer'; value: string }
   | { type: 'setOthers'; value: string }
   | { type: 'submit' }
+  | { type: 'refill' }
   | { type: 'reset' };
 
 const timedTransitions: Partial<Record<State['status'], { delay: number; action: Action }>> = {
   processing: { delay: 1000, action: { type: 'processed' } },
   highlighted: { delay: 700, action: { type: 'ask', phrase: 0 } },
+  sent: { delay: 1000, action: { type: 'refill' } },
 };
 
 const buttonIcons = {
@@ -115,6 +125,7 @@ interface ComposerButton {
   label: string;
   action: Action;
   icon: keyof typeof buttonIcons;
+  disabled?: boolean;
 }
 
 const stopButton: ComposerButton = { label: 'Stop', action: { type: 'reset' }, icon: 'stop' };
@@ -124,6 +135,7 @@ const composerButtons: Record<State['status'], ComposerButton> = {
   processing: stopButton,
   highlighted: stopButton,
   asking: { label: 'Send now', action: { type: 'submit' }, icon: 'send' },
+  sent: { label: 'Send', action: { type: 'send' }, icon: 'send', disabled: true },
 };
 
 function answerRow({ id, options }: Choice, answers: Answers) {
@@ -187,7 +199,7 @@ function answering(state: Asking, action: Action): State {
     case 'setOthers':
       return { ...state, answers: { ...state.answers, others: action.value } };
     case 'submit':
-      return { status: 'idle' };
+      return { status: 'sent' };
     default:
       return state;
   }
@@ -204,13 +216,15 @@ function reducer(state: State, action: Action): State {
       return action.type === 'ask' ? ask(action.phrase, {}) : state;
     case 'asking':
       return answering(state, action);
+    case 'sent':
+      return action.type === 'refill' ? { status: 'idle', refilled: true } : state;
   }
 }
 
 const visible = { opacity: 1, scale: 1, filter: 'blur(0px)' };
 // The face scales on press while the button around it keeps its full hitbox.
 const buttonFaceClass =
-  'grid size-full place-items-center rounded-full transition-[scale,color] duration-150 ease-out group-active:scale-95';
+  'grid size-full place-items-center rounded-full transition-[scale,color,opacity] duration-150 ease-out group-active:scale-95';
 
 const buttonContentHidden = { opacity: 0, scale: 0.6, filter: 'blur(2.5px)' };
 
@@ -511,7 +525,10 @@ function Sentence({
   });
 }
 
-function composerText(state: State, dispatch: Dispatch<Action>): { key: string; text: ReactNode } {
+function composerText(
+  state: State,
+  dispatch: Dispatch<Action>,
+): { key: string; text: ReactNode } | null {
   switch (state.status) {
     case 'idle':
       return { key: 'prefilled', text: prefilled };
@@ -528,18 +545,102 @@ function composerText(state: State, dispatch: Dispatch<Action>): { key: string; 
       return { key: 'phrases', text: <Sentence activePhrase={null} dispatch={dispatch} /> };
     case 'asking':
       return { key: 'phrases', text: <Sentence activePhrase={state.phrase} dispatch={dispatch} /> };
+    case 'sent':
+      return null;
   }
 }
 
-function LockedInput({ onEnter, children }: { onEnter: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
+const textFaded = { opacity: 0 };
+const textCleared = { opacity: 0, scale: 0.98, filter: 'blur(2px)' };
+// The same message cross-fades in place between states; clearing and refilling it enters and
+// leaves like everything else.
+const composerTextVariants: Variants = {
+  visible,
+  hidden: (clearing: boolean) => (clearing ? textCleared : textFaded),
+};
 
+function ComposerText({ clearing, children }: { clearing: boolean; children: ReactNode }) {
+  const isPresent = useIsPresent();
+  return (
+    <motion.div
+      data-present={isPresent}
+      aria-hidden={!isPresent}
+      custom={clearing}
+      variants={composerTextVariants}
+      initial="hidden"
+      animate="visible"
+      exit="hidden"
+      className="origin-left"
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function textOffset(layer: Element, selection: Selection) {
+  const range = document.createRange();
+  range.selectNodeContents(layer);
+  range.setEnd(selection.focusNode!, selection.focusOffset);
+  return range.toString().length;
+}
+
+// The caret can't sit inside a phrase button, so an offset there snaps to its nearer edge.
+function caretPoint(layer: Element, offset: number): [Node, number] {
+  const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT);
+  let remaining = offset;
+  while (walker.nextNode()) {
+    const text = walker.currentNode as Text;
+    if (remaining <= text.length) {
+      const locked = text.parentElement?.closest('[contenteditable=false]');
+      if (!locked) return [text, remaining];
+      const after = remaining * 2 > text.length;
+      const neighbor = after ? locked.nextSibling : locked.previousSibling;
+      if (neighbor instanceof Text) return [neighbor, after ? 0 : neighbor.length];
+      const index = [...locked.parentNode!.childNodes].indexOf(locked);
+      return [locked.parentNode!, index + (after ? 1 : 0)];
+    }
+    remaining -= text.length;
+  }
+  return [layer, layer.childNodes.length];
+}
+
+function LockedInput({
+  ref,
+  contentKey,
+  onEnter,
+  children,
+}: {
+  ref: RefObject<HTMLDivElement | null>;
+  contentKey: string;
+  onEnter: () => void;
+  children: ReactNode;
+}) {
   useEffect(() => {
     const input = ref.current!;
     const blockEdit = (event: InputEvent) => event.preventDefault();
     input.addEventListener('beforeinput', blockEdit);
     return () => input.removeEventListener('beforeinput', blockEdit);
-  }, []);
+  }, [ref]);
+
+  // Removing the old layer once it has faded out would drop the caret to the start, so move it
+  // into the new layer right away: at the same character, or at the end when the message refills.
+  useLayoutEffect(() => {
+    const input = ref.current!;
+    const selection = getSelection();
+    if (document.activeElement !== input || !selection?.focusNode) return;
+    const layer = input.querySelector('[data-present=true]');
+    if (!layer) {
+      selection.collapse(input, 0);
+      return;
+    }
+    const { focusNode } = selection;
+    const from = (focusNode instanceof Element ? focusNode : focusNode.parentElement)?.closest(
+      '[data-present]',
+    );
+    if (from === layer) return;
+    const offset = from ? textOffset(from, selection) : Infinity;
+    selection.collapse(...caretPoint(layer, offset));
+  }, [ref, contentKey]);
 
   return (
     <div
@@ -558,7 +659,7 @@ function LockedInput({ onEnter, children }: { onEnter: () => void; children: Rea
       }}
       // IME composition writes to the DOM before beforeinput can be cancelled, so end it by blurring.
       onCompositionStart={(event) => event.currentTarget.blur()}
-      className="grid min-h-12 cursor-text outline-none *:col-start-1 *:row-start-1"
+      className="grid min-h-12 cursor-text caret-neutral-900 outline-none *:col-start-1 *:row-start-1"
     >
       {children}
     </div>
@@ -603,6 +704,8 @@ function ComposerTooltip({
 
 export function QuestionPrompt() {
   const [state, applyAction] = useReducer(reducer, { status: 'idle' });
+  const composerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const transition = timedTransitions[state.status];
@@ -616,12 +719,18 @@ export function QuestionPrompt() {
       toast.message('Message sent', {
         description: 'Too bad there’s no AI on the other end.',
       });
+      // The menu closes and Send is disabled, which would drop focus to the page.
+      if (composerRef.current!.contains(document.activeElement)) {
+        inputRef.current!.focus({ preventScroll: true });
+      }
     }
     applyAction(action);
   }
 
   const button = composerButtons[state.status];
-  const composer = composerText(state, dispatch);
+  // The sentence only asks about phrases, so it skips the submit side effects in dispatch.
+  const composer = composerText(state, applyAction);
+  const clearing = state.status === 'sent' || (state.status === 'idle' && state.refilled === true);
 
   return (
     <MotionConfig transition={{ type: 'spring', bounce: 0, duration: 0.3 }} reducedMotion="user">
@@ -629,7 +738,7 @@ export function QuestionPrompt() {
         <p aria-live="polite" className="sr-only">
           {state.status === 'processing' ? 'Processing' : ''}
         </p>
-        <div data-composer className="relative">
+        <div ref={composerRef} data-composer className="relative">
           <AnimatePresence>
             {state.status === 'asking' && (
               <QuestionMenu key="menu" state={state} dispatch={dispatch} />
@@ -637,19 +746,18 @@ export function QuestionPrompt() {
           </AnimatePresence>
           <div className="rounded-xl bg-[#f4f4f4] p-3.5 text-[15px] leading-6">
             <LockedInput
+              ref={inputRef}
+              contentKey={composer?.key ?? 'empty'}
               onEnter={() => {
-                if (button.icon === 'send') dispatch(button.action);
+                if (button.icon === 'send' && !button.disabled) dispatch(button.action);
               }}
             >
-              <AnimatePresence initial={false}>
-                <motion.div
-                  key={composer.key}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
-                  {composer.text}
-                </motion.div>
+              <AnimatePresence initial={false} custom={clearing}>
+                {composer && (
+                  <ComposerText key={composer.key} clearing={clearing}>
+                    {composer.text}
+                  </ComposerText>
+                )}
               </AnimatePresence>
             </LockedInput>
             <div className="mt-1.5 flex h-8 items-center justify-between">
@@ -669,17 +777,22 @@ export function QuestionPrompt() {
                   </span>
                 </button>
               </ComposerTooltip>
-              <ComposerTooltip label={button.label} shortcut disabled={button.icon === 'stop'}>
+              <ComposerTooltip
+                label={button.label}
+                shortcut
+                disabled={button.icon === 'stop' || button.disabled}
+              >
                 <button
                   type="button"
                   aria-label={button.label}
+                  disabled={button.disabled}
                   onClick={() => dispatch(button.action)}
-                  className="group size-8 cursor-pointer rounded-full select-none"
+                  className="group size-8 cursor-pointer rounded-full select-none disabled:pointer-events-none"
                 >
                   <span
                     className={cn(
                       buttonFaceClass,
-                      'relative bg-cyan-800 text-white *:col-start-1 *:row-start-1',
+                      'relative bg-cyan-800 text-white *:col-start-1 *:row-start-1 group-disabled:opacity-50',
                       'after:absolute after:inset-0 after:rounded-full after:bg-black/5 after:opacity-0 after:transition-opacity group-hover:after:opacity-100',
                     )}
                   >

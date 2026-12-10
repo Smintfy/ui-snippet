@@ -200,7 +200,7 @@ const visible = { opacity: 1, scale: 1, filter: 'blur(0px)' };
 const buttonFaceClass =
   'grid size-full place-items-center rounded-full transition-[scale,color] duration-150 ease-out group-active:scale-95';
 
-const buttonContentHidden = { opacity: 0, scale: 0.95, filter: 'blur(2.5px)' };
+const buttonContentHidden = { opacity: 0, scale: 0.6, filter: 'blur(2.5px)' };
 
 const menuHidden = { opacity: 0, scale: 0.95, filter: 'blur(2px)' };
 const menuContentHidden = { opacity: 0, scale: 0.98, filter: 'blur(2px)' };

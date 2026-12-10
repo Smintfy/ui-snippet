@@ -21,7 +21,7 @@ import { Tooltip } from '@base-ui/react/tooltip';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
-type AnswerKey = 'type' | 'area' | 'bathrooms' | 'kitchen' | 'transport';
+type AnswerKey = 'type' | 'area' | 'bathrooms' | 'furnishing' | 'transport';
 type Answers = Partial<Record<AnswerKey, string>> & { others?: string };
 
 interface Choice {
@@ -42,8 +42,8 @@ const rent: Phrase = {
   question: {
     kind: 'choice',
     id: 'type',
-    title: 'What kind of rent are you looking for?',
-    options: ['Apartment', 'House', 'Shared / Kost'],
+    title: 'What kind of place are you looking for?',
+    options: ['Apartment', 'House', 'Kost (boarding room)'],
   },
 };
 
@@ -53,7 +53,8 @@ const jakarta: Phrase = {
     kind: 'choice',
     id: 'area',
     title: 'Which area of Jakarta?',
-    options: ['South Jakarta', 'East Jakarta', 'West Jakarta'],
+    // Jakarta has five cities but a menu has three rows: the two most asked-for, then the rest.
+    options: ['South Jakarta', 'Central Jakarta', 'Anywhere in Jakarta'],
   },
 };
 
@@ -63,16 +64,16 @@ const bedrooms: Phrase = {
     kind: 'group',
     title: 'Any other specifications?',
     fields: [
-      { id: 'bathrooms', title: 'Number of bathrooms', options: ['1', '2', '3'] },
+      { id: 'bathrooms', title: 'Number of bathrooms', options: ['1', '2', '3 or more'] },
       {
-        id: 'kitchen',
-        title: 'Kitchen specifications',
-        options: ['Microwave, Electric stove', 'Gas stove, Oven', 'Full kitchen'],
+        id: 'furnishing',
+        title: 'Furnishing',
+        options: ['Fully furnished', 'Semi-furnished', 'Unfurnished'],
       },
       {
         id: 'transport',
-        title: 'Close to public transportation?',
-        options: ['Yes', 'Near a train station', 'Near a bus stop'],
+        title: 'Near public transport',
+        options: ['MRT or KRL station', 'TransJakarta stop', 'Not needed'],
       },
     ],
   },

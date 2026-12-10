@@ -196,6 +196,10 @@ function reducer(state: State, action: Action): State {
 }
 
 const visible = { opacity: 1, scale: 1, filter: 'blur(0px)' };
+// The face scales on press while the button around it keeps its full hitbox.
+const buttonFaceClass =
+  'grid size-full place-items-center rounded-full transition-[scale,color] duration-150 ease-out group-active:scale-95';
+
 const buttonContentHidden = { opacity: 0, scale: 0.95, filter: 'blur(2.5px)' };
 
 const menuHidden = { opacity: 0, scale: 0.95, filter: 'blur(2px)' };
@@ -495,28 +499,43 @@ export function QuestionPrompt() {
               <button
                 type="button"
                 aria-label="Attach file"
-                className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-white text-neutral-500 select-none"
+                className="group size-8 cursor-pointer rounded-full select-none"
               >
-                <Paperclip className="size-4 -rotate-45" />
+                <span
+                  className={cn(
+                    buttonFaceClass,
+                    'bg-white text-neutral-500 group-hover:text-neutral-900',
+                  )}
+                >
+                  <Paperclip className="size-4 -rotate-45" />
+                </span>
               </button>
               <button
                 type="button"
                 aria-label={button.label}
                 onClick={() => dispatch(button.action)}
-                className="grid size-8 cursor-pointer place-items-center rounded-full bg-cyan-800 text-white select-none *:col-start-1 *:row-start-1"
+                className="group size-8 cursor-pointer rounded-full select-none"
               >
-                <AnimatePresence initial={false}>
-                  <motion.span
-                    key={button.icon}
-                    aria-hidden
-                    initial={buttonContentHidden}
-                    animate={visible}
-                    exit={buttonContentHidden}
-                    className="flex"
-                  >
-                    {buttonIcons[button.icon]}
-                  </motion.span>
-                </AnimatePresence>
+                <span
+                  className={cn(
+                    buttonFaceClass,
+                    'relative bg-cyan-800 text-white *:col-start-1 *:row-start-1',
+                    'after:absolute after:inset-0 after:rounded-full after:bg-black/5 after:opacity-0 after:transition-opacity group-hover:after:opacity-100',
+                  )}
+                >
+                  <AnimatePresence initial={false}>
+                    <motion.span
+                      key={button.icon}
+                      aria-hidden
+                      initial={buttonContentHidden}
+                      animate={visible}
+                      exit={buttonContentHidden}
+                      className="flex"
+                    >
+                      {buttonIcons[button.icon]}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
               </button>
             </div>
           </div>

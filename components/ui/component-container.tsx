@@ -12,7 +12,7 @@ export async function ComponentContainer({
   snippet: Snippet;
 }) {
   const prompt = await readFile(
-    path.join(process.cwd(), 'components/snippets/prompts', `${slug}.md`),
+    path.join(process.cwd(), 'components/snippets', slug, 'prompt.md'),
     'utf8',
   );
 
@@ -25,7 +25,7 @@ export async function ComponentContainer({
           <a
             className="hover:text-primary underline"
             target="_blank"
-            href={`https://github.com/Smintfy/snippet/blob/main/components/snippets/${slug}.tsx`}
+            href={`https://github.com/Smintfy/snippet/tree/main/components/snippets/${slug}`}
           >
             View source
           </a>

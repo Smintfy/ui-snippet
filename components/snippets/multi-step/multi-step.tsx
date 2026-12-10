@@ -28,6 +28,7 @@ const AnimatedLabel = ({ label }: { label: string }) => {
 
   return (
     <motion.span
+      // react-doctor-disable-next-line react-doctor/no-layout-property-animation
       animate={{ width: width || 'auto' }}
       className="grid grid-cols-[100%] justify-items-center"
     >
@@ -116,6 +117,7 @@ export function MultiStep() {
           >
             <div className="p-1">
               <motion.div
+                // react-doctor-disable-next-line react-doctor/no-layout-property-animation
                 animate={{ height: height || 'auto' }}
                 className="border-primary/10 mb-4 box-content overflow-hidden rounded-xl border bg-white"
               >

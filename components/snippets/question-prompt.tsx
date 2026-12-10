@@ -53,8 +53,7 @@ const jakarta: Phrase = {
     kind: 'choice',
     id: 'area',
     title: 'Which area of Jakarta?',
-    // Jakarta has five cities but a menu has three rows: the two most asked-for, then the rest.
-    options: ['South Jakarta', 'Central Jakarta', 'Anywhere in Jakarta'],
+    options: ['Central Jakarta', 'North Jakarta', 'South Jakarta', 'East Jakarta', 'West Jakarta'],
   },
 };
 
@@ -467,7 +466,7 @@ function QuestionMenu({ state, dispatch }: { state: Asking; dispatch: Dispatch<A
       animate={visible}
       exit={menuHidden}
       onKeyDown={onKeyDown}
-      className="absolute inset-x-0 bottom-full mb-3.5 origin-bottom rounded-xl bg-white p-2 text-sm shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_8px_16px_-4px_rgba(0,0,0,0.06),0_2px_4px_-1px_rgba(0,0,0,0.04)]"
+      className="absolute inset-x-0 bottom-full mb-3.5 origin-bottom overflow-hidden rounded-xl bg-white p-2 text-sm shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_8px_16px_-4px_rgba(0,0,0,0.06),0_2px_4px_-1px_rgba(0,0,0,0.04)]"
     >
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div

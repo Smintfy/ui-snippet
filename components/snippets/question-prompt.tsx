@@ -244,7 +244,7 @@ function ButtonContent({ id, content }: { id: string; content: ReactNode }) {
     <motion.span
       aria-hidden
       animate={{ width: width || 'auto' }}
-      className="grid grid-cols-[100%] justify-items-center"
+      className="grid grid-cols-[100%] items-center justify-items-center"
     >
       <span ref={ref} className="invisible col-start-1 row-start-1 flex w-max">
         {content}

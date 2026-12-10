@@ -11,7 +11,7 @@ Build an AI chat composer in this project that asks follow-up questions before i
 
 ## Behavior
 
-- The bottom-right button is always present and changes with the state: Send, then a round icon-only Stop button (a filled square) while the AI works, then "Send now" while the menu is open, then Replay.
+- The bottom-right button is one button that is always present and changes with the state: "Send", then an icon-only Stop (a filled square, so the button becomes a 32px circle) while the AI works, then "Send now" while the menu is open, then an icon-only Replay on a white background.
 - Pressing Send turns the button into Stop and renders the message with a text shimmer for about 1s. Then all three phrases get the soft highlight. About 0.7s later the menu opens for the first phrase, and that phrase switches to the bold highlight.
 - "rent" asks "What kind of rent are you looking for?" (Apartment, House, Shared / Kost). "jakarta" asks "Which area of Jakarta?" (South, East, West Jakarta). A click on an option, or Enter in the text input, answers the question and moves to the next unanswered phrase.
 - "2 bedrooms" opens a group menu, "Any other specifications?". Its rows are "Number of bathrooms", "Kitchen specifications" and "Close to public transportation?". Each row opens its own sub-question menu with three options and a text input. After an answer, the group menu comes back and shows the answer right-aligned and truncated. Its last row is an "Others…" input. Escape in a sub-question goes back to the group.
@@ -23,13 +23,13 @@ Build an AI chat composer in this project that asks follow-up questions before i
 
 ## Motion
 
-Use one spring for everything: no bounce, about 0.3s.
+Use one spring for everything: no bounce, about 0.3s. Nothing translates. Every element enters by scaling up from slightly smaller to full size while it fades in and unblurs, and leaves by scaling back down while it fades out and blurs.
 
-- When the button changes, the old and new buttons cross-fade in place, with a slight scale (0.9) and a 2px blur.
-- The menu enters from slightly below (6px), at 0.98 scale and with a 2px blur. Its transform origin is the bottom. It leaves the same way.
-- When the menu switches to another question, cross-fade the old and new content with a 2px blur. Keep every menu at three rows plus the input, so the menu height never changes.
+- The button never remounts. Its width animates to the measured width of the new content, and the old and new label or icon cross-fade inside it with a slight scale (0.95) and a 2.5px blur. One way to do this is to stack both in one grid cell and measure an invisible copy of the current content. The background color transitions between cyan and white.
+- The menu scales from 0.95 with a 2px blur. Its transform origin is the bottom.
+- When the menu switches to another question, cross-fade the old and new content with a 0.98 scale and a 2px blur. Keep every menu at three rows plus the input, so the menu height never changes.
 - The highlight colors transition. The shimmer, the plain text and the highlighted text use the same font metrics, so the text does not reflow between states.
-- The sent bubble enters from 8px below with a fade and a blur, and leaves the same way on replay.
+- The sent bubble scales from 0.95 with a 2px blur, with its transform origin at the bottom. It leaves the same way on replay.
 
 ## Adapt it
 
@@ -40,8 +40,9 @@ Build this with this project's own stack, components and design tokens. The orig
 The original source is the ground truth for exact values (spring, sizes, colors, shadows):
 https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/question-prompt.tsx
 
-It imports two small local helpers. Inline them or use the project's equivalents:
+It imports three small local helpers. Inline them or use the project's equivalents:
 - `cn` (clsx and tailwind-merge): https://raw.githubusercontent.com/Smintfy/snippet/main/lib/utils.ts
 - `TextShimmer` (a gradient sweep across clipped text): https://raw.githubusercontent.com/Smintfy/snippet/main/components/ui/text-shimmer.tsx
+- `useMeasure` (a ResizeObserver hook): https://raw.githubusercontent.com/Smintfy/snippet/main/hooks/use-measure.tsx
 
 Live demo: https://snippet.smintfy.com/question-prompt

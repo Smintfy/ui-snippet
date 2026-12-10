@@ -13,6 +13,7 @@ import {
 import { AnimatePresence, motion, MotionConfig, useIsPresent } from 'motion/react';
 import { Paperclip, RotateCcw, Square } from 'lucide-react';
 import { TextShimmer } from '@/components/ui/text-shimmer';
+import useMeasure from '@/hooks/use-measure';
 import { cn } from '@/lib/utils';
 
 type AnswerKey = 'type' | 'area' | 'bathrooms' | 'kitchen' | 'transport';
@@ -110,30 +111,26 @@ interface ComposerButton {
   label: string;
   action: Action;
   icon?: ReactNode;
-  className: string;
+  tone: 'primary' | 'quiet';
 }
-
-const pillButtonClass =
-  'h-8 rounded-full bg-cyan-800 px-3 text-[13px] font-medium whitespace-nowrap text-white';
-const iconButtonClass = 'flex size-8 items-center justify-center rounded-full';
 
 const stopButton: ComposerButton = {
   label: 'Stop',
   action: { type: 'reset' },
   icon: <Square className="size-4 fill-current" />,
-  className: cn(iconButtonClass, 'bg-cyan-800 text-white'),
+  tone: 'primary',
 };
 
 const composerButtons: Record<State['status'], ComposerButton> = {
-  idle: { label: 'Send', action: { type: 'send' }, className: pillButtonClass },
+  idle: { label: 'Send', action: { type: 'send' }, tone: 'primary' },
   processing: stopButton,
   highlighted: stopButton,
-  asking: { label: 'Send now', action: { type: 'submit' }, className: pillButtonClass },
+  asking: { label: 'Send now', action: { type: 'submit' }, tone: 'primary' },
   sent: {
     label: 'Replay',
     action: { type: 'reset' },
     icon: <RotateCcw className="size-4" />,
-    className: cn(iconButtonClass, 'bg-white text-neutral-500'),
+    tone: 'quiet',
   },
 };
 
@@ -236,11 +233,39 @@ function composeMessage(answers: Answers) {
   return { intro, specs: [bedrooms.text, ...answeredSpecs] };
 }
 
-const visible = { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' };
-const buttonHidden = { opacity: 0, scale: 0.9, filter: 'blur(2px)' };
-const menuHidden = { opacity: 0, y: 6, scale: 0.98, filter: 'blur(2px)' };
-const menuContentHidden = { opacity: 0, filter: 'blur(2px)' };
-const messageHidden = { opacity: 0, y: 8, filter: 'blur(2px)' };
+const visible = { opacity: 1, scale: 1, filter: 'blur(0px)' };
+const buttonContentHidden = { opacity: 0, scale: 0.95, filter: 'blur(2.5px)' };
+
+function ButtonContent({ id, content }: { id: string; content: ReactNode }) {
+  const ref = useRef(null);
+  const { width } = useMeasure({ ref });
+
+  return (
+    <motion.span
+      aria-hidden
+      animate={{ width: width || 'auto' }}
+      className="grid grid-cols-[100%] justify-items-center"
+    >
+      <span ref={ref} className="invisible col-start-1 row-start-1 flex w-max">
+        {content}
+      </span>
+      <AnimatePresence initial={false}>
+        <motion.span
+          key={id}
+          initial={buttonContentHidden}
+          animate={visible}
+          exit={buttonContentHidden}
+          className="col-start-1 row-start-1 flex w-max"
+        >
+          {content}
+        </motion.span>
+      </AnimatePresence>
+    </motion.span>
+  );
+}
+const menuHidden = { opacity: 0, scale: 0.95, filter: 'blur(2px)' };
+const menuContentHidden = { opacity: 0, scale: 0.98, filter: 'blur(2px)' };
+const messageHidden = { opacity: 0, scale: 0.95, filter: 'blur(2px)' };
 
 const arrowSteps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 
@@ -515,7 +540,7 @@ export function QuestionPrompt() {
                 initial={messageHidden}
                 animate={visible}
                 exit={messageHidden}
-                className="pb-8"
+                className="origin-bottom pb-8"
               >
                 <p className="mb-2 pl-2 text-xs text-neutral-400">You</p>
                 <div className="rounded-xl bg-[#f4f4f4] p-3.5 text-sm leading-6">
@@ -562,22 +587,22 @@ export function QuestionPrompt() {
               >
                 <Paperclip className="size-4 -rotate-45" />
               </button>
-              <div className="grid *:col-start-1 *:row-start-1 *:justify-self-end">
-                <AnimatePresence initial={false}>
-                  <motion.button
-                    key={button.label}
-                    type="button"
-                    aria-label={button.icon ? button.label : undefined}
-                    initial={buttonHidden}
-                    animate={visible}
-                    exit={buttonHidden}
-                    onClick={() => dispatch(button.action)}
-                    className={cn('cursor-pointer select-none', button.className)}
-                  >
-                    {button.icon ?? button.label}
-                  </motion.button>
-                </AnimatePresence>
-              </div>
+              <button
+                type="button"
+                aria-label={button.label}
+                onClick={() => dispatch(button.action)}
+                className={cn(
+                  'flex h-8 cursor-pointer items-center rounded-full px-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-300 select-none',
+                  button.tone === 'primary'
+                    ? 'bg-cyan-800 text-white'
+                    : 'bg-white text-neutral-500',
+                )}
+              >
+                <ButtonContent
+                  id={button.label}
+                  content={button.icon ?? <span className="px-1">{button.label}</span>}
+                />
+              </button>
             </div>
           </div>
         </div>

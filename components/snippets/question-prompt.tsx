@@ -544,7 +544,7 @@ function Sentence({
         >
           <span
             className={cn(
-              'rounded-[3px] box-decoration-clone px-px py-px transition-colors',
+              'rounded-[3px] box-decoration-clone px-px py-px',
               active
                 ? 'bg-cyan-800 text-white'
                 : count > 0

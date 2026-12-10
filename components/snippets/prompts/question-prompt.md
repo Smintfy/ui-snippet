@@ -35,7 +35,7 @@ Use one spring for everything: no bounce, about 0.3s. Nothing translates. Every 
 - Both composer buttons press down to 0.95 scale (about 150ms, ease-out). Scale an inner face, not the button itself, so the hitbox keeps its full 32px while pressed. On hover, the Send button gets a 5% black overlay, and the ghost attachment button only darkens its icon to the foreground color.
 - The menu scales from 0.9 with a 2px blur. Its transform origin is the bottom.
 - When the menu switches to another question, the new content replaces the old instantly, with no transition, and the height changes with it. Menus can have any number of rows.
-- The highlight colors transition. The shimmer, the plain text and the highlighted text use the same font metrics, so the text does not reflow between states.
+- The highlight colors change instantly, with no transition. The shimmer, the plain text and the highlighted text use the same font metrics, so the text does not reflow between states.
 
 ## Adapt it
 

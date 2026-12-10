@@ -792,7 +792,7 @@ export function QuestionPrompt() {
 
   return (
     <MotionConfig transition={{ type: 'spring', bounce: 0, duration: 0.3 }} reducedMotion="user">
-      <div className="flex h-80 w-full max-w-md flex-col justify-end text-neutral-900">
+      <div className="flex h-92.5 w-full max-w-md flex-col justify-end text-neutral-900">
         <p aria-live="polite" className="sr-only">
           {state.status === 'processing' ? 'Processing' : ''}
         </p>

@@ -353,7 +353,7 @@ function GroupMenu({
       {group.fields.map((field, index) => (
         <MenuRow key={field.id} onClick={() => dispatch({ type: 'openField', field: index })}>
           <span className="truncate">{field.title}</span>
-          <span className="ml-auto max-w-32 shrink-0 truncate pl-4 text-neutral-500">
+          <span className="ml-auto max-w-40 shrink-0 truncate pl-4 text-neutral-500">
             {answers[field.id]}
           </span>
         </MenuRow>
@@ -381,7 +381,7 @@ function QuestionMenu({ state, dispatch }: { state: Asking; dispatch: Dispatch<A
       initial={menuHidden}
       animate={visible}
       exit={menuHidden}
-      className="absolute inset-x-0 bottom-full mb-3.5 origin-bottom rounded-xl bg-white p-2 text-xs shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_8px_16px_-4px_rgba(0,0,0,0.06),0_2px_4px_-1px_rgba(0,0,0,0.04)]"
+      className="absolute inset-x-0 bottom-full mb-3.5 origin-bottom rounded-xl bg-white p-2 text-sm shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_8px_16px_-4px_rgba(0,0,0,0.06),0_2px_4px_-1px_rgba(0,0,0,0.04)]"
     >
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
@@ -473,7 +473,7 @@ export function QuestionPrompt() {
 
   return (
     <MotionConfig transition={{ type: 'spring', bounce: 0, duration: 0.3 }} reducedMotion="user">
-      <div className="flex h-100 w-full max-w-90 flex-col text-neutral-900">
+      <div className="flex h-100 w-full max-w-md flex-col text-neutral-900">
         <p aria-live="polite" className="sr-only">
           {announcements[state.status]}
         </p>

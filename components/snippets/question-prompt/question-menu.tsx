@@ -9,8 +9,8 @@ import {
   useRef,
   useState,
 } from 'react';
+import { AnimatePresence, motion, useIsPresent, type Variants } from 'motion/react';
 import { type Answers, type Choice, type Question, phrases } from './questions';
-import { motion, useIsPresent } from 'motion/react';
 import type { Action, Asking } from './machine';
 import { cn } from '@/lib/utils';
 
@@ -22,6 +22,32 @@ const menuExit = {
   ...menuHidden,
   transition: { type: 'spring', bounce: 0, duration: 0.15 },
 } as const;
+type Direction = 1 | -1;
+type MenuPlace = Pick<Asking, 'phrase' | 'field'>;
+
+// Phrases run in order, and a group's own menu comes before its fields.
+function travel(from: MenuPlace, to: MenuPlace): Direction {
+  if (to.phrase !== from.phrase) return to.phrase > from.phrase ? 1 : -1;
+  return (to.field ?? -1) > (from.field ?? -1) ? 1 : -1;
+}
+
+// A new question slides a little in the direction of travel: forward comes in from the right.
+const contentSlide = 20;
+const contentVariants: Variants = {
+  enter: (direction: Direction) => ({
+    opacity: 0,
+    scale: 0.98,
+    filter: 'blur(4px)',
+    x: contentSlide * direction,
+  }),
+  shown: { opacity: 1, scale: 1, filter: 'blur(0px)', x: 0 },
+  exit: (direction: Direction) => ({
+    opacity: 0,
+    scale: 0.98,
+    filter: 'blur(4px)',
+    x: -contentSlide * direction,
+  }),
+};
 
 const rowSteps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 const questionSteps: Record<string, 1 | -1> = { ArrowLeft: -1, ArrowRight: 1 };
@@ -233,9 +259,16 @@ function GroupMenu({
 export function QuestionMenu({ state, dispatch }: { state: Asking; dispatch: Dispatch<Action> }) {
   const { question } = phrases[state.phrase];
   const shared = { answers: state.answers, focusRow: state.focusRow, dispatch };
-  // A new key per question remounts the menu, so it resets its own answer input and focus.
+  // A new key per question remounts the content, so it resets its own answer input and focus.
   const menuKey = `${state.phrase}-${state.field}`;
   const ref = useRef<HTMLDivElement>(null);
+  // The panels inside see the content's presence, so the closing menu goes inert here.
+  const isPresent = useIsPresent();
+  const { phrase, field } = state;
+  const [shown, setShown] = useState({ phrase, field, direction: 1 as Direction });
+  if (shown.phrase !== phrase || shown.field !== field) {
+    setShown({ phrase, field, direction: travel(shown, state) });
+  }
 
   // Grow out of the phrase being asked about, and shrink back into it.
   useLayoutEffect(() => {
@@ -264,16 +297,30 @@ export function QuestionMenu({ state, dispatch }: { state: Asking; dispatch: Dis
       animate={visible}
       exit={menuExit}
       transition={menuTransition}
+      inert={!isPresent}
       onKeyDown={onKeyDown}
-      className="absolute inset-x-0 bottom-full mb-3.5 origin-bottom rounded-xl bg-white p-2 text-sm shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_8px_16px_-4px_rgba(0,0,0,0.06),0_2px_4px_-1px_rgba(0,0,0,0.04)]"
+      // overflow-hidden keeps taller leaving content inside the card, which takes the new height at once.
+      className="absolute inset-x-0 bottom-full mb-3.5 origin-bottom overflow-hidden rounded-xl bg-white p-2 text-sm shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_8px_16px_-4px_rgba(0,0,0,0.06),0_2px_4px_-1px_rgba(0,0,0,0.04)]"
     >
-      {question.kind === 'choice' ? (
-        <ChoiceMenu key={menuKey} choice={question} {...shared} />
-      ) : state.field === null ? (
-        <GroupMenu key={menuKey} group={question} {...shared} />
-      ) : (
-        <ChoiceMenu key={menuKey} choice={question.fields[state.field]} {...shared} />
-      )}
+      {/* The leaving content takes the new direction through custom, since it gets no new props. */}
+      <AnimatePresence initial={false} mode="popLayout" custom={shown.direction}>
+        <motion.div
+          key={menuKey}
+          custom={shown.direction}
+          variants={contentVariants}
+          initial="enter"
+          animate="shown"
+          exit="exit"
+        >
+          {question.kind === 'choice' ? (
+            <ChoiceMenu choice={question} {...shared} />
+          ) : state.field === null ? (
+            <GroupMenu group={question} {...shared} />
+          ) : (
+            <ChoiceMenu choice={question.fields[state.field]} {...shared} />
+          )}
+        </motion.div>
+      </AnimatePresence>
     </motion.div>
   );
 }

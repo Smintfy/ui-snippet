@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import { FamilyStyleOTP } from './family-style-otp';
+import { QuestionPrompt } from './question-prompt';
 import { ImagePreview } from './image-preview';
 import { MultiStep } from './multi-step';
 import { FruitSpin } from './fruit-spin';
@@ -13,6 +14,18 @@ export interface Snippet {
 }
 
 export const snippets: Snippet[] = [
+  {
+    slug: 'question-prompt',
+    name: 'Question prompt',
+    description: (
+      <>
+        An AI composer that turns a vague message into a specific one by asking about each ambiguous
+        part.
+      </>
+    ),
+    tags: ['react', 'motion', 'tailwind'],
+    Component: QuestionPrompt,
+  },
   {
     slug: 'image-preview',
     name: 'Image preview',

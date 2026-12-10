@@ -12,8 +12,7 @@ import {
 } from 'react';
 import { AnimatePresence, motion, MotionConfig, useIsPresent } from 'motion/react';
 import { TextShimmer } from '@/components/ui/text-shimmer';
-import { Paperclip, Square } from 'lucide-react';
-import useMeasure from '@/hooks/use-measure';
+import { ArrowUp, Paperclip, Square } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -103,23 +102,24 @@ const timedTransitions: Partial<Record<State['status'], { delay: number; action:
   highlighted: { delay: 700, action: { type: 'ask', phrase: 0 } },
 };
 
+const buttonIcons = {
+  send: <ArrowUp className="size-4" />,
+  stop: <Square className="size-4 fill-current" />,
+};
+
 interface ComposerButton {
   label: string;
   action: Action;
-  icon?: ReactNode;
+  icon: keyof typeof buttonIcons;
 }
 
-const stopButton: ComposerButton = {
-  label: 'Stop',
-  action: { type: 'reset' },
-  icon: <Square className="size-4 fill-current" />,
-};
+const stopButton: ComposerButton = { label: 'Stop', action: { type: 'reset' }, icon: 'stop' };
 
 const composerButtons: Record<State['status'], ComposerButton> = {
-  idle: { label: 'Send', action: { type: 'send' } },
+  idle: { label: 'Send', action: { type: 'send' }, icon: 'send' },
   processing: stopButton,
   highlighted: stopButton,
-  asking: { label: 'Send now', action: { type: 'submit' } },
+  asking: { label: 'Send now', action: { type: 'submit' }, icon: 'send' },
 };
 
 function answerRow({ id, options }: Choice, answers: Answers) {
@@ -198,33 +198,6 @@ function reducer(state: State, action: Action): State {
 const visible = { opacity: 1, scale: 1, filter: 'blur(0px)' };
 const buttonContentHidden = { opacity: 0, scale: 0.95, filter: 'blur(2.5px)' };
 
-function ButtonContent({ id, content }: { id: string; content: ReactNode }) {
-  const ref = useRef(null);
-  const { width } = useMeasure({ ref });
-
-  return (
-    <motion.span
-      aria-hidden
-      animate={{ width: width || 'auto' }}
-      className="grid grid-cols-[100%] items-center justify-items-center"
-    >
-      <span ref={ref} className="invisible col-start-1 row-start-1 flex w-max">
-        {content}
-      </span>
-      <AnimatePresence initial={false}>
-        <motion.span
-          key={id}
-          initial={buttonContentHidden}
-          animate={visible}
-          exit={buttonContentHidden}
-          className="col-start-1 row-start-1 flex w-max"
-        >
-          {content}
-        </motion.span>
-      </AnimatePresence>
-    </motion.span>
-  );
-}
 const menuHidden = { opacity: 0, scale: 0.95, filter: 'blur(2px)' };
 const menuContentHidden = { opacity: 0, scale: 0.98, filter: 'blur(2px)' };
 
@@ -530,12 +503,20 @@ export function QuestionPrompt() {
                 type="button"
                 aria-label={button.label}
                 onClick={() => dispatch(button.action)}
-                className="flex h-8 cursor-pointer items-center rounded-full bg-cyan-800 px-2 text-[13px] font-medium whitespace-nowrap text-white select-none"
+                className="grid size-8 cursor-pointer place-items-center rounded-full bg-cyan-800 text-white select-none *:col-start-1 *:row-start-1"
               >
-                <ButtonContent
-                  id={button.label}
-                  content={button.icon ?? <span className="px-1">{button.label}</span>}
-                />
+                <AnimatePresence initial={false}>
+                  <motion.span
+                    key={button.icon}
+                    aria-hidden
+                    initial={buttonContentHidden}
+                    animate={visible}
+                    exit={buttonContentHidden}
+                    className="flex"
+                  >
+                    {buttonIcons[button.icon]}
+                  </motion.span>
+                </AnimatePresence>
               </button>
             </div>
           </div>

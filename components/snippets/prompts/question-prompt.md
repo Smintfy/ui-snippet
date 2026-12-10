@@ -2,7 +2,7 @@ Build an AI chat composer in this project that asks follow-up questions before i
 
 ## Layout
 
-- The composer is a light gray (`#f4f4f4`) rounded box. The message text sits at the top. A bottom row holds a round white attachment button (a paperclip icon) on the left and a pill-shaped Send button on the right.
+- The composer is a light gray (`#f4f4f4`) rounded box. The message text sits at the top. A bottom row holds a round white attachment button (a paperclip icon) on the left and a round cyan Send button with an arrow-up icon on the right.
 - The prefilled message is "I’m looking for a rent in jakarta, 2 bedrooms." It is a mock, so it is plain text, not an input. Its ambiguous phrases are "rent", "jakarta" and "2 bedrooms".
 - The menu floats above the composer, with the same width. It is white with rounded corners and a layered box-shadow whose first layer is a 1px ring (no CSS border). It has a small gray question header, three option rows, and a last row that is a text input ("Enter your own answer…"). The focused or hovered row gets the `#f4f4f4` background.
 - Use one accent color (Tailwind `cyan-800`) for the Send button, for the bold highlight background (white text), and for the text on the soft highlight. The soft highlight background is `cyan-600` at 10% opacity. Highlights hug the words with a small radius and 1px of padding.
@@ -10,11 +10,11 @@ Build an AI chat composer in this project that asks follow-up questions before i
 
 ## Behavior
 
-- The bottom-right button is one button that is always present and changes with the state: "Send", then an icon-only Stop (a filled square, so the button becomes a 32px circle) while the AI works, then "Send now" while the menu is open.
-- Pressing Send turns the button into Stop and renders the message with a text shimmer for about 1s. Then all three phrases get the soft highlight. About 0.7s later the menu opens for the first phrase, and that phrase switches to the bold highlight.
+- The bottom-right button is one icon-only 32px circle that is always present and changes with the state: an arrow-up icon for Send, then a filled square for Stop while the AI works, then the arrow-up again for "Send now" while the menu is open. Give it an accessible label for each state ("Send", "Stop", "Send now").
+- Pressing Send turns the arrow into the stop square and renders the message with a text shimmer for about 1s. Then all three phrases get the soft highlight. About 0.7s later the menu opens for the first phrase, and that phrase switches to the bold highlight.
 - "rent" asks "What kind of rent are you looking for?" (Apartment, House, Shared / Kost). "jakarta" asks "Which area of Jakarta?" (South, East, West Jakarta). A click on an option, or Enter in the text input, answers the question and moves to the next unanswered phrase.
 - "2 bedrooms" opens a group menu, "Any other specifications?". Its rows are "Number of bathrooms", "Kitchen specifications" and "Close to public transportation?". Each row opens its own sub-question menu with three options and a text input. After an answer, the group menu comes back and shows the answer right-aligned and truncated. Its last row is an "Others…" input. Escape in a sub-question goes back to the group.
-- While the menu is open, the button in the composer reads "Send now". It sends right away, however many questions are answered. Enter in "Others…" also sends.
+- While the menu is open, the arrow-up button acts as "Send now". It sends right away, however many questions are answered. Enter in "Others…" also sends.
 - Each highlighted phrase is a button that reopens its menu, so answers can be changed.
 - Sending shows a toast titled "Message sent" with a playful description ("Too bad there’s no AI on the other end."), and the component resets to the prefilled message straight away.
 - Stop interrupts the processing and returns to the prefilled message.
@@ -24,23 +24,22 @@ Build an AI chat composer in this project that asks follow-up questions before i
 
 Use one spring for everything: no bounce, about 0.3s. Nothing translates. Every element enters by scaling up from slightly smaller to full size while it fades in and unblurs, and leaves by scaling back down while it fades out and blurs.
 
-- The button never remounts. Its width animates to the measured width of the new content, and the old and new label or icon cross-fade inside it with a slight scale (0.95) and a 2.5px blur. One way to do this is to stack both in one grid cell and measure an invisible copy of the current content.
+- The button never remounts. When its icon changes, the old and new icon cross-fade in place with a slight scale (0.95) and a 2.5px blur. Send and Send now share the arrow, so switching between them does not animate.
 - The menu scales from 0.95 with a 2px blur. Its transform origin is the bottom.
 - When the menu switches to another question, cross-fade the old and new content with a 0.98 scale and a 2px blur. Keep every menu at three rows plus the input, so the menu height never changes.
 - The highlight colors transition. The shimmer, the plain text and the highlighted text use the same font metrics, so the text does not reflow between states.
 
 ## Adapt it
 
-Build this with this project's own stack, components and design tokens. The original uses React, Tailwind CSS, Motion (`motion/react`, with `AnimatePresence` and `MotionConfig`), Lucide icons (`Paperclip`, `Square`) and Sonner for the toast. It models the flow as a reducer state machine (idle, processing, highlighted, asking) over one table of phrases and their questions. Use the same libraries if the project already has them. Otherwise pick the closest equivalent. Do not paste the reference file in as-is.
+Build this with this project's own stack, components and design tokens. The original uses React, Tailwind CSS, Motion (`motion/react`, with `AnimatePresence` and `MotionConfig`), Lucide icons (`Paperclip`, `ArrowUp`, `Square`) and Sonner for the toast. It models the flow as a reducer state machine (idle, processing, highlighted, asking) over one table of phrases and their questions. Use the same libraries if the project already has them. Otherwise pick the closest equivalent. Do not paste the reference file in as-is.
 
 ## Reference
 
 The original source is the ground truth for exact values (spring, sizes, colors, shadows):
 https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/question-prompt.tsx
 
-It imports three small local helpers. Inline them or use the project's equivalents:
+It imports two small local helpers. Inline them or use the project's equivalents:
 - `cn` (clsx and tailwind-merge): https://raw.githubusercontent.com/Smintfy/snippet/main/lib/utils.ts
 - `TextShimmer` (a gradient sweep across clipped text): https://raw.githubusercontent.com/Smintfy/snippet/main/components/ui/text-shimmer.tsx
-- `useMeasure` (a ResizeObserver hook): https://raw.githubusercontent.com/Smintfy/snippet/main/hooks/use-measure.tsx
 
 Live demo: https://snippet.smintfy.com/question-prompt

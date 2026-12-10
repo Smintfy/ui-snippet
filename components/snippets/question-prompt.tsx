@@ -501,7 +501,13 @@ function ComposerTooltip({
       <Tooltip.Trigger render={children} />
       <Tooltip.Portal>
         <Tooltip.Positioner sideOffset={6} className="z-60">
-          <Tooltip.Popup className="flex origin-(--transform-origin) items-center gap-1.5 rounded-md bg-neutral-900 px-2 py-1 text-xs text-white transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:duration-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+          <Tooltip.Popup
+            className={cn(
+              'flex origin-(--transform-origin) items-center gap-1.5 rounded-md bg-neutral-900 px-2 py-1 text-xs text-white transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:duration-0 data-starting-style:scale-95 data-starting-style:opacity-0',
+              // The kbd sits 4px from the top and bottom, so match that on the right.
+              shortcut && 'pr-1',
+            )}
+          >
             {label}
             {shortcut && (
               <kbd aria-label="Enter" className="flex h-4 items-center rounded-sm bg-white/15 px-1">

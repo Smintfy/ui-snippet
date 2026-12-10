@@ -28,14 +28,14 @@ Build an AI chat composer in this project that asks follow-up questions before i
 
 ## Motion
 
-Use one spring for everything unless noted: no bounce, about 0.3s. Nothing translates. Every element enters by scaling up from slightly smaller to full size while it fades in and unblurs, and leaves by scaling back down while it fades out and blurs.
+Use one spring for everything unless noted: no bounce, about 0.3s. Nothing translates, except the menu content's 20px slide. Every element enters by scaling up from slightly smaller to full size while it fades in and unblurs, and leaves by scaling back down while it fades out and blurs.
 
 - The message cross-fades in place (opacity only) between its own states, so the text never moves. Clearing it after a send and refilling it use the shared exit and enter instead: 0.98 scale from the left edge, with a 2px blur. Pick the variant through `AnimatePresence`'s `custom`, because a leaving element no longer gets new props.
 - The button never remounts. When its icon changes, the old and new icon cross-fade in place, scaling between 0.6 and 1 with a 2.5px blur, on a faster spring (no bounce, about 0.2s). Send and Send now share the arrow, so switching between them does not animate.
 - Both composer buttons press down to 0.95 scale (about 150ms, with a strong ease-out: `cubic-bezier(0.23, 1, 0.32, 1)`). Scale an inner face, not the button itself, so the hitbox keeps its full 32px while pressed. On hover, the Send button gets a 5% black overlay, and the ghost attachment button only darkens its icon to the foreground color.
 - The menu scales from 0.9 with a 2px blur, on a quicker spring: about 0.25s to open and 0.15s to close, so Escape feels instant. Its transform origin is the bottom edge, under the center of the phrase it asks about, so it grows out of that phrase and shrinks back into it.
 - Tooltips fade in and scale from 0.97 over 125ms with the same strong ease-out, from their trigger.
-- When the menu switches to another question, the new content replaces the old instantly, with no transition, and the height changes with it. Menus can have any number of rows.
+- When the menu switches to another question, its height changes at once and the old and new content cross-fade with a 0.98 scale, a 4px blur and a 20px slide in the direction of travel. Forward (a later phrase, or into a group's sub-question) comes in from the right and leaves to the left; back goes the other way. Pop the leaving content out of the layout (`AnimatePresence mode="popLayout"`), pass the direction through `custom` because a leaving element gets no new props, and clip the card (`overflow: hidden`) so taller leaving content can't spill past it. The first question arrives with the menu and doesn't slide. Menus can have any number of rows.
 - The highlight colors change instantly, with no transition. The shimmer, the plain text and the highlighted text use the same font metrics, so the text does not reflow between states.
 
 ## Adapt it

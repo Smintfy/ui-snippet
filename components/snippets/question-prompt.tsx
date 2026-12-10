@@ -106,14 +106,15 @@ const timedTransitions: Partial<Record<State['status'], { delay: number; action:
   highlighted: { delay: 700, action: { type: 'ask', phrase: 0 } },
 };
 
+const sendButtons: Partial<Record<State['status'], { label: string; action: Action }>> = {
+  idle: { label: 'Send', action: { type: 'send' } },
+  asking: { label: 'Send now', action: { type: 'submit' } },
+};
+
 const announcements: Partial<Record<State['status'], string>> = {
   processing: 'Processing',
   sent: 'Message sent',
 };
-
-function canSend(answers: Answers) {
-  return phrases.every(({ question }) => question.kind === 'group' || answers[question.id]);
-}
 
 function answerRow({ id, options }: Choice, answers: Answers) {
   const answer = answers[id];
@@ -168,7 +169,7 @@ function answering(state: Asking, action: Action): State {
     case 'setOthers':
       return { ...state, answers: { ...state.answers, others: action.value } };
     case 'submit':
-      return canSend(state.answers) ? { status: 'sent', answers: state.answers } : state;
+      return { status: 'sent', answers: state.answers };
     default:
       return state;
   }
@@ -191,10 +192,7 @@ function reducer(state: State, action: Action): State {
 }
 
 function composeMessage(answers: Answers) {
-  const kind = answers.type!.toLowerCase();
-  const intro = `I’m looking for ${/^[aeiou]/.test(kind) ? 'an' : 'a'} ${kind} in ${answers.area}.`;
-  const specs = [
-    bedrooms.text,
+  const answeredSpecs = [
     answers.bathrooms &&
       `${answers.bathrooms} ${answers.bathrooms === '1' ? 'bathroom' : 'bathrooms'}`,
     answers.kitchen?.toLowerCase().replace(', ', ' and '),
@@ -204,7 +202,12 @@ function composeMessage(answers: Answers) {
         : answers.transport.toLowerCase()),
     answers.others?.trim(),
   ].filter(Boolean);
-  return { intro, specs };
+  if (!answers.type && !answers.area && answeredSpecs.length === 0) {
+    return { intro: prefilled, specs: [] };
+  }
+  const kind = answers.type?.toLowerCase() ?? rent.text;
+  const intro = `I’m looking for ${/^[aeiou]/.test(kind) ? 'an' : 'a'} ${kind} in ${answers.area ?? jakarta.text}.`;
+  return { intro, specs: [bedrooms.text, ...answeredSpecs] };
 }
 
 const visible = { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' };
@@ -464,12 +467,7 @@ export function QuestionPrompt() {
     return () => clearTimeout(timer);
   }, [state.status]);
 
-  const sendAction: Action | null =
-    state.status === 'idle'
-      ? { type: 'send' }
-      : state.status === 'asking' && canSend(state.answers)
-        ? { type: 'submit' }
-        : null;
+  const sendButton = sendButtons[state.status];
   const message = state.status === 'sent' ? composeMessage(state.answers) : null;
   const composer = composerText(state, dispatch);
 
@@ -492,12 +490,16 @@ export function QuestionPrompt() {
                 <p className="mb-2 pl-2 text-xs text-neutral-400">You</p>
                 <div className="rounded-xl bg-[#f4f4f4] p-3.5 text-sm leading-6">
                   <p>{message.intro}</p>
-                  <p className="mt-6">Specifications:</p>
-                  <ul className="list-disc pl-5.5">
-                    {message.specs.map((spec, index) => (
-                      <li key={index}>{spec}</li>
-                    ))}
-                  </ul>
+                  {message.specs.length > 0 && (
+                    <>
+                      <p className="mt-6">Specifications:</p>
+                      <ul className="list-disc pl-5.5">
+                        {message.specs.map((spec, index) => (
+                          <li key={index}>{spec}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                 </div>
               </motion.div>
             )}
@@ -532,17 +534,17 @@ export function QuestionPrompt() {
               </button>
               <div className="grid *:col-start-1 *:row-start-1 *:justify-self-end">
                 <AnimatePresence initial={false}>
-                  {sendAction && (
+                  {sendButton && (
                     <motion.button
-                      key="send"
+                      key={sendButton.label}
                       type="button"
                       initial={buttonHidden}
                       animate={visible}
                       exit={buttonHidden}
-                      onClick={() => dispatch(sendAction)}
-                      className="h-7.5 cursor-pointer rounded-full bg-cyan-800 px-3 text-[13px] font-medium text-white select-none"
+                      onClick={() => dispatch(sendButton.action)}
+                      className="h-7.5 cursor-pointer rounded-full bg-cyan-800 px-3 text-[13px] font-medium whitespace-nowrap text-white select-none"
                     >
-                      Send
+                      {sendButton.label}
                     </motion.button>
                   )}
                   {state.status === 'sent' && (

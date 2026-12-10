@@ -96,6 +96,8 @@ type State =
   | { status: 'processing' }
   | { status: 'highlighted' }
   | Asking
+  // The menu was closed with the phrases still highlighted; a phrase click reopens it.
+  | { status: 'reviewing'; answers: Answers }
   | { status: 'sent' };
 
 type Action =
@@ -104,6 +106,7 @@ type Action =
   | { type: 'ask'; phrase: number }
   | { type: 'step'; by: 1 | -1 }
   | { type: 'openField'; field: number | null }
+  | { type: 'dismiss' }
   | { type: 'answer'; value: string }
   | { type: 'setOthers'; value: string }
   | { type: 'submit' }
@@ -130,11 +133,18 @@ interface ComposerButton {
 
 const stopButton: ComposerButton = { label: 'Stop', action: { type: 'reset' }, icon: 'stop' };
 
+const sendNowButton: ComposerButton = {
+  label: 'Send now',
+  action: { type: 'submit' },
+  icon: 'send',
+};
+
 const composerButtons: Record<State['status'], ComposerButton> = {
   idle: { label: 'Send', action: { type: 'send' }, icon: 'send' },
   processing: stopButton,
   highlighted: stopButton,
-  asking: { label: 'Send now', action: { type: 'submit' }, icon: 'send' },
+  asking: sendNowButton,
+  reviewing: sendNowButton,
   sent: { label: 'Send', action: { type: 'send' }, icon: 'send', disabled: true },
 };
 
@@ -196,6 +206,10 @@ function answering(state: Asking, action: Action): State {
         answers: { ...state.answers, [id]: action.value },
       };
     }
+    case 'dismiss':
+      return state.field === null
+        ? { status: 'reviewing', answers: state.answers }
+        : answering(state, { type: 'openField', field: null });
     case 'setOthers':
       return { ...state, answers: { ...state.answers, others: action.value } };
     case 'submit':
@@ -216,6 +230,9 @@ function reducer(state: State, action: Action): State {
       return action.type === 'ask' ? ask(action.phrase, {}) : state;
     case 'asking':
       return answering(state, action);
+    case 'reviewing':
+      if (action.type === 'ask') return ask(action.phrase, state.answers);
+      return action.type === 'submit' ? { status: 'sent' } : state;
     case 'sent':
       return action.type === 'refill' ? { status: 'idle', refilled: true } : state;
   }
@@ -239,12 +256,10 @@ const shortcutPickDelay = 200;
 function MenuPanel({
   title,
   focusRow,
-  onBack,
   children,
 }: {
   title: string;
   focusRow: number;
-  onBack?: () => void;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -267,10 +282,6 @@ function MenuPanel({
   }, [focusRow, isPresent]);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Escape') {
-      onBack?.();
-      return;
-    }
     const rows = [...event.currentTarget.querySelectorAll<HTMLElement>('button, input')];
     const step = rowSteps[event.key];
     if (step) {
@@ -370,19 +381,17 @@ function ChoiceMenu({
   answers,
   focusRow,
   dispatch,
-  onBack,
 }: {
   choice: Choice;
   answers: Answers;
   focusRow: number;
   dispatch: Dispatch<Action>;
-  onBack?: () => void;
 }) {
   const answer = answers[choice.id];
   const [custom, setCustom] = useState(answer && !choice.options.includes(answer) ? answer : '');
 
   return (
-    <MenuPanel title={choice.title} focusRow={focusRow} onBack={onBack}>
+    <MenuPanel title={choice.title} focusRow={focusRow}>
       {choice.options.map((option, index) => (
         <MenuRow
           key={option}
@@ -473,12 +482,7 @@ function QuestionMenu({ state, dispatch }: { state: Asking; dispatch: Dispatch<A
       ) : state.field === null ? (
         <GroupMenu key={menuKey} group={question} {...shared} />
       ) : (
-        <ChoiceMenu
-          key={menuKey}
-          choice={question.fields[state.field]}
-          onBack={() => dispatch({ type: 'openField', field: null })}
-          {...shared}
-        />
+        <ChoiceMenu key={menuKey} choice={question.fields[state.field]} {...shared} />
       )}
     </motion.div>
   );
@@ -537,6 +541,8 @@ function composerText(
       return { key: 'phrases', text: <Sentence activePhrase={null} dispatch={dispatch} /> };
     case 'asking':
       return { key: 'phrases', text: <Sentence activePhrase={state.phrase} dispatch={dispatch} /> };
+    case 'reviewing':
+      return { key: 'phrases', text: <Sentence activePhrase={null} dispatch={dispatch} /> };
     case 'sent':
       return null;
   }
@@ -707,14 +713,18 @@ export function QuestionPrompt() {
   }, [state.status]);
 
   function dispatch(action: Action) {
-    if (action.type === 'submit' && state.status === 'asking') {
+    const sending =
+      action.type === 'submit' && (state.status === 'asking' || state.status === 'reviewing');
+    if (sending) {
       toast.message('Message sent', {
         description: 'Too bad there’s no AI on the other end.',
       });
-      // The menu closes and Send is disabled, which would drop focus to the page.
-      if (composerRef.current!.contains(document.activeElement)) {
-        inputRef.current!.focus({ preventScroll: true });
-      }
+    }
+    const closingMenu =
+      sending || (action.type === 'dismiss' && state.status === 'asking' && state.field === null);
+    // A closing menu, or a disabled Send, would drop focus to the page.
+    if (closingMenu && composerRef.current!.contains(document.activeElement)) {
+      inputRef.current!.focus({ preventScroll: true });
     }
     applyAction(action);
   }
@@ -730,7 +740,14 @@ export function QuestionPrompt() {
         <p aria-live="polite" className="sr-only">
           {state.status === 'processing' ? 'Processing' : ''}
         </p>
-        <div ref={composerRef} data-composer className="relative">
+        <div
+          ref={composerRef}
+          data-composer
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') dispatch({ type: 'dismiss' });
+          }}
+          className="relative"
+        >
           <AnimatePresence>
             {state.status === 'asking' && (
               <QuestionMenu key="menu" state={state} dispatch={dispatch} />

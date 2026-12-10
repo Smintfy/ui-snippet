@@ -229,7 +229,7 @@ const buttonFaceClass =
 const buttonContentHidden = { opacity: 0, scale: 0.6, filter: 'blur(2.5px)' };
 
 const menuHidden = { opacity: 0, scale: 0.95, filter: 'blur(2px)' };
-const menuContentHidden = { opacity: 0, filter: 'blur(2px)' };
+const menuContentHidden = { opacity: 0, scale: 0.98, filter: 'blur(2px)' };
 
 const rowSteps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 const questionSteps: Record<string, 1 | -1> = { ArrowLeft: -1, ArrowRight: 1 };
@@ -474,6 +474,7 @@ function QuestionMenu({ state, dispatch }: { state: Asking; dispatch: Dispatch<A
           initial={menuContentHidden}
           animate={visible}
           exit={menuContentHidden}
+          className="origin-bottom"
         >
           {question.kind === 'choice' ? (
             <ChoiceMenu choice={question} {...shared} />

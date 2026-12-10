@@ -39,14 +39,18 @@ Use one spring for everything: no bounce, about 0.3s. Nothing translates. Every 
 
 ## Adapt it
 
-Build this with this project's own stack, components and design tokens. The original uses React, Tailwind CSS, Motion (`motion/react`, with `AnimatePresence` and `MotionConfig`), Base UI (`@base-ui/react/tooltip`) for the tooltips, Lucide icons (`Paperclip`, `ArrowUp`, `Square`, `CornerDownLeft`) and Sonner for the toast. It models the flow as a reducer state machine (idle, processing, highlighted, asking) over one table of phrases and their questions. Use the same libraries if the project already has them. Otherwise pick the closest equivalent. Do not paste the reference file in as-is.
+Build this with this project's own stack, components and design tokens. The original uses React, Tailwind CSS, Motion (`motion/react`, with `AnimatePresence` and `MotionConfig`), Base UI (`@base-ui/react/tooltip`) for the tooltips, Lucide icons (`Paperclip`, `ArrowUp`, `Square`, `CornerDownLeft`) and Sonner for the toast. It models the flow as a reducer state machine (idle, processing, highlighted, asking, reviewing, sent) over one table of phrases and their questions. Use the same libraries if the project already has them. Otherwise pick the closest equivalent. Do not paste the reference files in as-is.
 
 ## Reference
 
-The original source is the ground truth for exact values (spring, sizes, colors, shadows):
-https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/question-prompt/question-prompt.tsx
+The original source is the ground truth for exact values (spring, sizes, colors, shadows). Read all five files:
+- `question-prompt.tsx` (the composer and its buttons): https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/question-prompt/question-prompt.tsx
+- `questions.ts` (the phrases, their questions and options): https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/question-prompt/questions.ts
+- `machine.ts` (the reducer state machine): https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/question-prompt/machine.ts
+- `question-menu.tsx` (the question menu and its keyboard handling): https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/question-prompt/question-menu.tsx
+- `locked-input.tsx` (the read-only message and its caret): https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/question-prompt/locked-input.tsx
 
-It imports two small local helpers. Inline them or use the project's equivalents:
+Together they import two small local helpers. Inline them or use the project's equivalents:
 - `cn` (clsx and tailwind-merge): https://raw.githubusercontent.com/Smintfy/snippet/main/lib/utils.ts
 - `TextShimmer` (a gradient sweep across clipped text): https://raw.githubusercontent.com/Smintfy/snippet/main/components/ui/text-shimmer.tsx
 

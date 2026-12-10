@@ -25,6 +25,6 @@ Build this with this project's own stack, components and design tokens. The orig
 ## Reference
 
 The original source is the ground truth for exact values:
-https://raw.githubusercontent.com/Smintfy/ui-snippet/main/components/snippets/image-preview.tsx
+https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/image-preview.tsx
 
 Live demo: https://snippet.smintfy.com/image-preview

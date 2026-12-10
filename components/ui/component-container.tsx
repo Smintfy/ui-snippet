@@ -25,7 +25,7 @@ export async function ComponentContainer({
           <a
             className="hover:text-primary underline"
             target="_blank"
-            href={`https://github.com/Smintfy/ui-snippet/blob/main/components/snippets/${slug}.tsx`}
+            href={`https://github.com/Smintfy/snippet/blob/main/components/snippets/${slug}.tsx`}
           >
             View source
           </a>

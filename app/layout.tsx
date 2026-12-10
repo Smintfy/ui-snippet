@@ -18,25 +18,25 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'uisnippet',
+  title: 'snippet',
   description: 'A playground for interaction and motion experiments, by smintfy.',
   openGraph: {
     url: 'https://snippet.smintfy.com',
-    siteName: 'UI Snippet',
+    siteName: 'Snippet',
     description: 'A playground for interaction and motion experiments, by smintfy.',
     images: [
       {
         url: '/og-thumbnail.png',
         width: 1200,
         height: 630,
-        alt: 'UI Snippet',
+        alt: 'Snippet',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
     site: '@smintfy',
-    title: 'UI Snippet',
+    title: 'Snippet',
     description: 'A playground for interaction and motion experiments, by smintfy.',
     images: ['/og-thumbnail.png'],
   },

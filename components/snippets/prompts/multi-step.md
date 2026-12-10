@@ -29,10 +29,10 @@ Build this with this project's own stack, components and design tokens. The orig
 ## Reference
 
 The original source is the ground truth for exact values (spring, sizes, colors, shadows):
-https://raw.githubusercontent.com/Smintfy/ui-snippet/main/components/snippets/multi-step.tsx
+https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/multi-step.tsx
 
 It imports two small local helpers. Inline them or use the project's equivalents:
-- `cn` (clsx and tailwind-merge): https://raw.githubusercontent.com/Smintfy/ui-snippet/main/lib/utils.ts
-- `useMeasure` (a ResizeObserver hook): https://raw.githubusercontent.com/Smintfy/ui-snippet/main/hooks/use-measure.tsx
+- `cn` (clsx and tailwind-merge): https://raw.githubusercontent.com/Smintfy/snippet/main/lib/utils.ts
+- `useMeasure` (a ResizeObserver hook): https://raw.githubusercontent.com/Smintfy/snippet/main/hooks/use-measure.tsx
 
 Live demo: https://snippet.smintfy.com/multi-step

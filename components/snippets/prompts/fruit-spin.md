@@ -30,10 +30,10 @@ Build this with this project's own stack, components and design tokens. The orig
 ## Reference
 
 The original source is the ground truth for exact values (colors, timings, sizes):
-https://raw.githubusercontent.com/Smintfy/ui-snippet/main/components/snippets/fruit-spin.tsx
+https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/fruit-spin.tsx
 
 It imports two small local helpers. Inline them or use the project's equivalents:
-- `cn` (clsx and tailwind-merge): https://raw.githubusercontent.com/Smintfy/ui-snippet/main/lib/utils.ts
-- `TextShimmer` (the shimmering label): https://raw.githubusercontent.com/Smintfy/ui-snippet/main/components/ui/text-shimmer.tsx
+- `cn` (clsx and tailwind-merge): https://raw.githubusercontent.com/Smintfy/snippet/main/lib/utils.ts
+- `TextShimmer` (the shimmering label): https://raw.githubusercontent.com/Smintfy/snippet/main/components/ui/text-shimmer.tsx
 
 Live demo: https://snippet.smintfy.com/fruit-spin

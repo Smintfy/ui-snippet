@@ -37,7 +37,7 @@ And here are some apps that inspire me.
 
 ## Contributing
 
-Contributions are welcomed, If you find a bug or have a feature request, feel free to create an [issue](https://github.com/Smintfy/ui-snippet/issues) or submit a [PR](https://github.com/Smintfy/ui-snippet/pulls).
+Contributions are welcomed, If you find a bug or have a feature request, feel free to create an [issue](https://github.com/Smintfy/snippet/issues) or submit a [PR](https://github.com/Smintfy/snippet/pulls).
 
 ### Getting started with development
 
@@ -45,16 +45,16 @@ You can fork and clone the repository to your local machine if you want to contr
 
 ```bash
 # clone your forked repo
-git clone https://github.com/your-username/ui-snippet.git
+git clone https://github.com/your-username/snippet.git
 
 # or just clone it without fork
-git clone https://github.com/smintfy/ui-snippet.git
+git clone https://github.com/smintfy/snippet.git
 ```
 
 Navigate to the project directory
 
 ```bash
-cd ui-snippet
+cd snippet
 ```
 
 Install dependencies

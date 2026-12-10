@@ -32,11 +32,11 @@ Build this with this project's own stack, components and design tokens. The orig
 ## Reference
 
 The original source is the ground truth for exact values (timings, colors, sizes):
-https://raw.githubusercontent.com/Smintfy/ui-snippet/main/components/snippets/family-style-otp.tsx
+https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/family-style-otp.tsx
 
 It imports one small local helper. Inline it or use the project's equivalent:
-- `cn` (clsx and tailwind-merge): https://raw.githubusercontent.com/Smintfy/ui-snippet/main/lib/utils.ts
+- `cn` (clsx and tailwind-merge): https://raw.githubusercontent.com/Smintfy/snippet/main/lib/utils.ts
 
-It also uses a `fast-pulse` CSS keyframe animation (opacity 1 to 0.4 to 1, over 0.6s, repeating), defined in https://raw.githubusercontent.com/Smintfy/ui-snippet/main/app/globals.css
+It also uses a `fast-pulse` CSS keyframe animation (opacity 1 to 0.4 to 1, over 0.6s, repeating), defined in https://raw.githubusercontent.com/Smintfy/snippet/main/app/globals.css
 
 Live demo: https://snippet.smintfy.com/family-style-otp

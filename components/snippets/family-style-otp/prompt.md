@@ -1,4 +1,4 @@
-Build a six-digit verification code input in this project, in the style of the OTP screen from Family (https://x.com/benjitaylor/status/1900685689400029562). Every state change should be visible and quick: digits roll in, the focus ring glides between slots, wrong input shakes, and verifying pulses across the slots.
+Build a six-digit verification code input in this project, in the style of the OTP screen from Family. Every state change should be visible and quick: digits roll in, the focus ring glides between slots, wrong input shakes, and verifying pulses across the slots.
 
 ## Layout
 

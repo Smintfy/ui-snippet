@@ -11,10 +11,11 @@ import {
   useState,
 } from 'react';
 import { AnimatePresence, motion, MotionConfig, useIsPresent } from 'motion/react';
-import { Paperclip, RotateCcw, Square } from 'lucide-react';
 import { TextShimmer } from '@/components/ui/text-shimmer';
+import { Paperclip, Square } from 'lucide-react';
 import useMeasure from '@/hooks/use-measure';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 type AnswerKey = 'type' | 'area' | 'bathrooms' | 'kitchen' | 'transport';
 type Answers = Partial<Record<AnswerKey, string>> & { others?: string };
@@ -85,12 +86,7 @@ interface Asking {
   answers: Answers;
 }
 
-type State =
-  | { status: 'idle' }
-  | { status: 'processing' }
-  | { status: 'highlighted' }
-  | Asking
-  | { status: 'sent'; answers: Answers };
+type State = { status: 'idle' } | { status: 'processing' } | { status: 'highlighted' } | Asking;
 
 type Action =
   | { type: 'send' }
@@ -111,32 +107,19 @@ interface ComposerButton {
   label: string;
   action: Action;
   icon?: ReactNode;
-  tone: 'primary' | 'quiet';
 }
 
 const stopButton: ComposerButton = {
   label: 'Stop',
   action: { type: 'reset' },
   icon: <Square className="size-4 fill-current" />,
-  tone: 'primary',
 };
 
 const composerButtons: Record<State['status'], ComposerButton> = {
-  idle: { label: 'Send', action: { type: 'send' }, tone: 'primary' },
+  idle: { label: 'Send', action: { type: 'send' } },
   processing: stopButton,
   highlighted: stopButton,
-  asking: { label: 'Send now', action: { type: 'submit' }, tone: 'primary' },
-  sent: {
-    label: 'Replay',
-    action: { type: 'reset' },
-    icon: <RotateCcw className="size-4" />,
-    tone: 'quiet',
-  },
-};
-
-const announcements: Partial<Record<State['status'], string>> = {
-  processing: 'Processing',
-  sent: 'Message sent',
+  asking: { label: 'Send now', action: { type: 'submit' } },
 };
 
 function answerRow({ id, options }: Choice, answers: Answers) {
@@ -192,7 +175,7 @@ function answering(state: Asking, action: Action): State {
     case 'setOthers':
       return { ...state, answers: { ...state.answers, others: action.value } };
     case 'submit':
-      return { status: 'sent', answers: state.answers };
+      return { status: 'idle' };
     default:
       return state;
   }
@@ -209,8 +192,6 @@ function reducer(state: State, action: Action): State {
       return action.type === 'ask' ? ask(action.phrase, {}) : state;
     case 'asking':
       return answering(state, action);
-    case 'sent':
-      return state;
   }
 }
 
@@ -225,12 +206,9 @@ function composeMessage(answers: Answers) {
         : answers.transport.toLowerCase()),
     answers.others?.trim(),
   ].filter(Boolean);
-  if (!answers.type && !answers.area && answeredSpecs.length === 0) {
-    return { intro: prefilled, specs: [] };
-  }
   const kind = answers.type?.toLowerCase() ?? rent.text;
-  const intro = `I’m looking for ${/^[aeiou]/.test(kind) ? 'an' : 'a'} ${kind} in ${answers.area ?? jakarta.text}.`;
-  return { intro, specs: [bedrooms.text, ...answeredSpecs] };
+  const specs = [bedrooms.text, ...answeredSpecs].join(', ');
+  return `I’m looking for ${/^[aeiou]/.test(kind) ? 'an' : 'a'} ${kind} in ${answers.area ?? jakarta.text}, ${specs}.`;
 }
 
 const visible = { opacity: 1, scale: 1, filter: 'blur(0px)' };
@@ -265,7 +243,6 @@ function ButtonContent({ id, content }: { id: string; content: ReactNode }) {
 }
 const menuHidden = { opacity: 0, scale: 0.95, filter: 'blur(2px)' };
 const menuContentHidden = { opacity: 0, scale: 0.98, filter: 'blur(2px)' };
-const messageHidden = { opacity: 0, scale: 0.95, filter: 'blur(2px)' };
 
 const arrowSteps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 
@@ -507,59 +484,35 @@ function composerText(state: State, dispatch: Dispatch<Action>): { key: string; 
       return { key: 'phrases', text: <Sentence activePhrase={null} dispatch={dispatch} /> };
     case 'asking':
       return { key: 'phrases', text: <Sentence activePhrase={state.phrase} dispatch={dispatch} /> };
-    case 'sent':
-      return { key: 'empty', text: <span className="text-neutral-400">Ask anything…</span> };
   }
 }
 
 export function QuestionPrompt() {
-  const [state, dispatch] = useReducer(reducer, { status: 'idle' });
+  const [state, applyAction] = useReducer(reducer, { status: 'idle' });
 
   useEffect(() => {
     const transition = timedTransitions[state.status];
     if (!transition) return;
-    const timer = setTimeout(() => dispatch(transition.action), transition.delay);
+    const timer = setTimeout(() => applyAction(transition.action), transition.delay);
     return () => clearTimeout(timer);
   }, [state.status]);
 
+  function dispatch(action: Action) {
+    if (action.type === 'submit' && state.status === 'asking') {
+      toast.message('Message sent', { description: composeMessage(state.answers) });
+    }
+    applyAction(action);
+  }
+
   const button = composerButtons[state.status];
-  const message = state.status === 'sent' ? composeMessage(state.answers) : null;
   const composer = composerText(state, dispatch);
 
   return (
     <MotionConfig transition={{ type: 'spring', bounce: 0, duration: 0.3 }} reducedMotion="user">
-      <div className="flex h-100 w-full max-w-md flex-col text-neutral-900">
+      <div className="flex h-80 w-full max-w-md flex-col justify-end text-neutral-900">
         <p aria-live="polite" className="sr-only">
-          {announcements[state.status]}
+          {state.status === 'processing' ? 'Processing' : ''}
         </p>
-        <div className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden">
-          <AnimatePresence>
-            {message && (
-              <motion.div
-                key="message"
-                initial={messageHidden}
-                animate={visible}
-                exit={messageHidden}
-                className="origin-bottom pb-8"
-              >
-                <p className="mb-2 pl-2 text-xs text-neutral-400">You</p>
-                <div className="rounded-xl bg-[#f4f4f4] p-3.5 text-sm leading-6">
-                  <p>{message.intro}</p>
-                  {message.specs.length > 0 && (
-                    <>
-                      <p className="mt-6">Specifications:</p>
-                      <ul className="list-disc pl-5.5">
-                        {message.specs.map((spec, index) => (
-                          <li key={index}>{spec}</li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
         <div data-composer className="relative">
           <AnimatePresence>
             {state.status === 'asking' && (
@@ -591,12 +544,7 @@ export function QuestionPrompt() {
                 type="button"
                 aria-label={button.label}
                 onClick={() => dispatch(button.action)}
-                className={cn(
-                  'flex h-8 cursor-pointer items-center rounded-full px-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-300 select-none',
-                  button.tone === 'primary'
-                    ? 'bg-cyan-800 text-white'
-                    : 'bg-white text-neutral-500',
-                )}
+                className="flex h-8 cursor-pointer items-center rounded-full bg-cyan-800 px-2 text-[13px] font-medium whitespace-nowrap text-white select-none"
               >
                 <ButtonContent
                   id={button.label}

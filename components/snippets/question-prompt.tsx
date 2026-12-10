@@ -102,7 +102,7 @@ type Action =
   | { type: 'reset' };
 
 const timedTransitions: Partial<Record<State['status'], { delay: number; action: Action }>> = {
-  processing: { delay: 1800, action: { type: 'processed' } },
+  processing: { delay: 1000, action: { type: 'processed' } },
   highlighted: { delay: 700, action: { type: 'ask', phrase: 0 } },
 };
 
@@ -446,7 +446,11 @@ function composerText(state: State, dispatch: Dispatch<Action>): { key: string; 
     case 'processing':
       return {
         key: 'processing',
-        text: <TextShimmer className="text-[15px] leading-6">{prefilled}</TextShimmer>,
+        text: (
+          <TextShimmer duration={1} className="text-[15px] leading-6">
+            {prefilled}
+          </TextShimmer>
+        ),
       };
     case 'highlighted':
       return { key: 'phrases', text: <Sentence activePhrase={null} dispatch={dispatch} /> };

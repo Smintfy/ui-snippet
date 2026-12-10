@@ -11,7 +11,7 @@ Build an AI chat composer in this project that asks follow-up questions before i
 
 ## Behavior
 
-- Pressing Send hides the button and renders the message with a text shimmer for about 1.8s. Then all three phrases get the soft highlight. About 0.7s later the menu opens for the first phrase, and that phrase switches to the bold highlight.
+- Pressing Send hides the button and renders the message with a text shimmer for about 1s. Then all three phrases get the soft highlight. About 0.7s later the menu opens for the first phrase, and that phrase switches to the bold highlight.
 - "rent" asks "What kind of rent are you looking for?" (Apartment, House, Shared / Kost). "jakarta" asks "Which area of Jakarta?" (South, East, West Jakarta). A click on an option, or Enter in the text input, answers the question and moves to the next unanswered phrase.
 - "2 bedrooms" opens a group menu, "Any other specifications?". Its rows are "Number of bathrooms", "Kitchen specifications" and "Close to public transportation?". Each row opens its own sub-question menu with three options and a text input. After an answer, the group menu comes back and shows the answer right-aligned and truncated. Its last row is an "Others…" input. Escape in a sub-question goes back to the group.
 - While the menu is open, the button in the composer reads "Send now". It sends the message right away, as it stands: answered phrases use their answers, and unanswered ones keep the original words. With no answers at all, the original message is sent unchanged. Enter in "Others…" also sends.

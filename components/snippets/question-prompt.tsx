@@ -3,6 +3,7 @@
 import {
   type Dispatch,
   type KeyboardEvent,
+  type ReactElement,
   type ReactNode,
   useEffect,
   useId,
@@ -11,8 +12,9 @@ import {
   useState,
 } from 'react';
 import { AnimatePresence, motion, MotionConfig, useIsPresent } from 'motion/react';
+import { ArrowUp, CornerDownLeft, Paperclip, Square } from 'lucide-react';
 import { TextShimmer } from '@/components/ui/text-shimmer';
-import { ArrowUp, Paperclip, Square } from 'lucide-react';
+import { Tooltip } from '@base-ui/react/tooltip';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -412,6 +414,7 @@ function Sentence({
         key={part.text}
         type="button"
         aria-expanded={active}
+        contentEditable={false}
         onClick={() => dispatch({ type: 'ask', phrase: index })}
         className="-mx-px cursor-pointer rounded-[3px] select-none"
       >
@@ -446,6 +449,70 @@ function composerText(state: State, dispatch: Dispatch<Action>): { key: string; 
     case 'asking':
       return { key: 'phrases', text: <Sentence activePhrase={state.phrase} dispatch={dispatch} /> };
   }
+}
+
+function LockedInput({ onEnter, children }: { onEnter: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const input = ref.current!;
+    const blockEdit = (event: InputEvent) => event.preventDefault();
+    input.addEventListener('beforeinput', blockEdit);
+    return () => input.removeEventListener('beforeinput', blockEdit);
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      contentEditable
+      suppressContentEditableWarning
+      role="textbox"
+      aria-label="Message"
+      aria-readonly
+      inputMode="none"
+      spellCheck={false}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' || event.target !== event.currentTarget) return;
+        event.preventDefault();
+        onEnter();
+      }}
+      // IME composition writes to the DOM before beforeinput can be cancelled, so end it by blurring.
+      onCompositionStart={(event) => event.currentTarget.blur()}
+      className="grid min-h-12 cursor-text outline-none *:col-start-1 *:row-start-1"
+    >
+      {children}
+    </div>
+  );
+}
+
+function ComposerTooltip({
+  label,
+  shortcut,
+  disabled,
+  children,
+}: {
+  label: string;
+  shortcut?: boolean;
+  disabled?: boolean;
+  children: ReactElement;
+}) {
+  return (
+    <Tooltip.Root disabled={disabled}>
+      <Tooltip.Trigger render={children} />
+      <Tooltip.Portal>
+        <Tooltip.Positioner sideOffset={6} className="z-60">
+          <Tooltip.Popup className="flex origin-(--transform-origin) items-center gap-1.5 rounded-md bg-neutral-900 px-2 py-1 text-xs text-white transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:duration-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+            {label}
+            {shortcut && (
+              <kbd aria-label="Enter" className="flex h-4 items-center rounded-sm bg-white/15 px-1">
+                <CornerDownLeft className="size-3" />
+              </kbd>
+            )}
+          </Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  );
 }
 
 export function QuestionPrompt() {
@@ -483,7 +550,11 @@ export function QuestionPrompt() {
             )}
           </AnimatePresence>
           <div className="rounded-xl bg-[#f4f4f4] p-3.5 text-[15px] leading-6">
-            <div className="grid min-h-12 *:col-start-1 *:row-start-1">
+            <LockedInput
+              onEnter={() => {
+                if (button.icon === 'send') dispatch(button.action);
+              }}
+            >
               <AnimatePresence initial={false}>
                 <motion.div
                   key={composer.key}
@@ -494,49 +565,53 @@ export function QuestionPrompt() {
                   {composer.text}
                 </motion.div>
               </AnimatePresence>
-            </div>
+            </LockedInput>
             <div className="mt-1.5 flex h-8 items-center justify-between">
-              <button
-                type="button"
-                aria-label="Attach file"
-                className="group size-8 cursor-pointer rounded-full select-none"
-              >
-                <span
-                  className={cn(
-                    buttonFaceClass,
-                    'bg-white text-neutral-500 group-hover:text-neutral-900',
-                  )}
+              <ComposerTooltip label="Attach files">
+                <button
+                  type="button"
+                  aria-label="Attach files"
+                  className="group size-8 cursor-pointer rounded-full select-none"
                 >
-                  <Paperclip className="size-3.5 -rotate-45" />
-                </span>
-              </button>
-              <button
-                type="button"
-                aria-label={button.label}
-                onClick={() => dispatch(button.action)}
-                className="group size-8 cursor-pointer rounded-full select-none"
-              >
-                <span
-                  className={cn(
-                    buttonFaceClass,
-                    'relative bg-cyan-800 text-white *:col-start-1 *:row-start-1',
-                    'after:absolute after:inset-0 after:rounded-full after:bg-black/5 after:opacity-0 after:transition-opacity group-hover:after:opacity-100',
-                  )}
+                  <span
+                    className={cn(
+                      buttonFaceClass,
+                      'bg-white text-neutral-500 group-hover:text-neutral-900',
+                    )}
+                  >
+                    <Paperclip className="size-3.5 -rotate-45" />
+                  </span>
+                </button>
+              </ComposerTooltip>
+              <ComposerTooltip label={button.label} shortcut disabled={button.icon === 'stop'}>
+                <button
+                  type="button"
+                  aria-label={button.label}
+                  onClick={() => dispatch(button.action)}
+                  className="group size-8 cursor-pointer rounded-full select-none"
                 >
-                  <AnimatePresence initial={false}>
-                    <motion.span
-                      key={button.icon}
-                      aria-hidden
-                      initial={buttonContentHidden}
-                      animate={visible}
-                      exit={buttonContentHidden}
-                      className="flex"
-                    >
-                      {buttonIcons[button.icon]}
-                    </motion.span>
-                  </AnimatePresence>
-                </span>
-              </button>
+                  <span
+                    className={cn(
+                      buttonFaceClass,
+                      'relative bg-cyan-800 text-white *:col-start-1 *:row-start-1',
+                      'after:absolute after:inset-0 after:rounded-full after:bg-black/5 after:opacity-0 after:transition-opacity group-hover:after:opacity-100',
+                    )}
+                  >
+                    <AnimatePresence initial={false}>
+                      <motion.span
+                        key={button.icon}
+                        aria-hidden
+                        initial={buttonContentHidden}
+                        animate={visible}
+                        exit={buttonContentHidden}
+                        className="flex"
+                      >
+                        {buttonIcons[button.icon]}
+                      </motion.span>
+                    </AnimatePresence>
+                  </span>
+                </button>
+              </ComposerTooltip>
             </div>
           </div>
         </div>

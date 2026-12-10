@@ -3,7 +3,7 @@ Build an AI chat composer in this project that asks follow-up questions before i
 ## Layout
 
 - The composer is a light gray (`#f4f4f4`) rounded box. The message text sits at the top. A bottom row holds a round white attachment button (a paperclip icon) on the left and a round cyan Send button with an arrow-up icon on the right.
-- The prefilled message is "I’m looking for a rent in jakarta, 2 bedrooms." It is a mock, so it is plain text, not an input. Its ambiguous phrases are "rent", "jakarta" and "2 bedrooms".
+- The prefilled message is "I’m looking for a rent in jakarta, 2 bedrooms." It is a mock: the message can take focus and a caret like an input, but it cannot be typed into or deleted. Its ambiguous phrases are "rent", "jakarta" and "2 bedrooms".
 - The menu floats above the composer, with the same width. It is white with rounded corners and a layered box-shadow whose first layer is a 1px ring (no CSS border). It has a small gray question header, three option rows, and a last row that is a text input ("Enter your own answer…"). The focused or hovered row gets the `#f4f4f4` background.
 - Use one accent color (Tailwind `cyan-800`) for the Send button, for the bold highlight background (white text), and for the text on the soft highlight. The soft highlight background is `cyan-600` at 10% opacity. Highlights hug the words with a small radius and 1px of padding.
 - Reserve a fixed height for the whole component and pin the composer to the bottom. Position the menu absolutely above the composer, so that nothing moves when the menu appears.
@@ -11,6 +11,8 @@ Build an AI chat composer in this project that asks follow-up questions before i
 ## Behavior
 
 - The bottom-right button is one icon-only 32px circle that is always present and changes with the state: an arrow-up icon for Send, then a filled square for Stop while the AI works, then the arrow-up again for "Send now" while the menu is open. Give it an accessible label for each state ("Send", "Stop", "Send now").
+- Both buttons have tooltips. Send and Send now show their label with an Enter key glyph in a `kbd`. The attachment button (labelled "Attach files") shows "Attach files". Stop has no tooltip.
+- The message is a focusable `contentEditable` `role="textbox"` with `aria-readonly`. A native `beforeinput` listener cancels every edit (React's `onBeforeInput` misses deletions). Use `inputMode="none"` so phones do not open a keyboard, turn off spellcheck, mark the phrase buttons `contentEditable={false}`, and blur on `compositionstart`, because IME composition can write before `beforeinput` is cancelled. Enter in the message presses the button when it shows the arrow (Send or Send now) and does nothing during Stop.
 - Pressing Send turns the arrow into the stop square and renders the message with a text shimmer for about 1s. Then all three phrases get the soft highlight. About 0.7s later the menu opens for the first phrase, and that phrase switches to the bold highlight.
 - "rent" asks "What kind of rent are you looking for?" (Apartment, House, Shared / Kost). "jakarta" asks "Which area of Jakarta?" (South, East, West Jakarta). A click on an option, or Enter in the text input, answers the question and moves to the next unanswered phrase.
 - "2 bedrooms" opens a group menu, "Any other specifications?". Its rows are "Number of bathrooms", "Kitchen specifications" and "Close to public transportation?". Each row opens its own sub-question menu with three options and a text input. After an answer, the group menu comes back and shows the answer right-aligned and truncated. Its last row is an "Others…" input. Escape in a sub-question goes back to the group.
@@ -32,7 +34,7 @@ Use one spring for everything: no bounce, about 0.3s. Nothing translates. Every 
 
 ## Adapt it
 
-Build this with this project's own stack, components and design tokens. The original uses React, Tailwind CSS, Motion (`motion/react`, with `AnimatePresence` and `MotionConfig`), Lucide icons (`Paperclip`, `ArrowUp`, `Square`) and Sonner for the toast. It models the flow as a reducer state machine (idle, processing, highlighted, asking) over one table of phrases and their questions. Use the same libraries if the project already has them. Otherwise pick the closest equivalent. Do not paste the reference file in as-is.
+Build this with this project's own stack, components and design tokens. The original uses React, Tailwind CSS, Motion (`motion/react`, with `AnimatePresence` and `MotionConfig`), Base UI (`@base-ui/react/tooltip`) for the tooltips, Lucide icons (`Paperclip`, `ArrowUp`, `Square`, `CornerDownLeft`) and Sonner for the toast. It models the flow as a reducer state machine (idle, processing, highlighted, asking) over one table of phrases and their questions. Use the same libraries if the project already has them. Otherwise pick the closest equivalent. Do not paste the reference file in as-is.
 
 ## Reference
 

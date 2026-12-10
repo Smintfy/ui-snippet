@@ -104,7 +104,7 @@ const timedTransitions: Partial<Record<State['status'], { delay: number; action:
 
 const buttonIcons = {
   send: <ArrowUp className="size-4" />,
-  stop: <Square className="size-4 fill-current" />,
+  stop: <Square className="size-3 fill-current" />,
 };
 
 interface ComposerButton {
@@ -507,7 +507,7 @@ export function QuestionPrompt() {
                     'bg-white text-neutral-500 group-hover:text-neutral-900',
                   )}
                 >
-                  <Paperclip className="size-4 -rotate-45" />
+                  <Paperclip className="size-3.5 -rotate-45" />
                 </span>
               </button>
               <button

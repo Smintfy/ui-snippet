@@ -124,6 +124,7 @@ function Reel({
         >
           {extendedFruits.map((fruit, idx) => (
             <div
+              // react-doctor-disable-next-line react-doctor/no-array-index-as-key
               key={idx}
               className={TILE_CLASS}
               style={{ backgroundColor: fruit.color, ...FRUIT_STYLE }}

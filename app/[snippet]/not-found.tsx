@@ -10,7 +10,7 @@ export default function NotFound() {
         </div>
         <Link
           href="/"
-          className="flex w-fit cursor-pointer items-center justify-center rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white duration-200 ease-out hover:scale-97 hover:bg-neutral-900/90 active:scale-97"
+          className="flex w-fit cursor-pointer items-center justify-center rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-[scale,background-color] duration-200 ease-out hover:scale-97 hover:bg-neutral-900/90 active:scale-97"
         >
           Go back
         </Link>

@@ -160,6 +160,7 @@ export function FamilyStyleOTP() {
               <div className="flex gap-1">
                 {slots.slice(0, 3).map((slot, idx) => (
                   <Slot
+                    // react-doctor-disable-next-line react-doctor/no-array-index-as-key
                     key={idx}
                     {...slot}
                     isShaking={isShaking}
@@ -172,6 +173,7 @@ export function FamilyStyleOTP() {
               <div className="flex gap-1">
                 {slots.slice(3).map((slot, idx) => (
                   <Slot
+                    // react-doctor-disable-next-line react-doctor/no-array-index-as-key
                     key={idx}
                     {...slot}
                     isShaking={isShaking}

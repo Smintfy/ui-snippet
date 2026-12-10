@@ -484,7 +484,7 @@ export function QuestionPrompt() {
   function dispatch(action: Action) {
     if (action.type === 'submit' && state.status === 'asking') {
       toast.message('Message sent', {
-        description: 'Much clearer now. Too bad there’s no AI on the other end ;)',
+        description: 'Too bad there’s no AI on the other end.',
       });
     }
     applyAction(action);

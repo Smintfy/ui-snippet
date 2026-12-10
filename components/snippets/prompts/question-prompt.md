@@ -16,7 +16,7 @@ Build an AI chat composer in this project that asks follow-up questions before i
 - "2 bedrooms" opens a group menu, "Any other specifications?". Its rows are "Number of bathrooms", "Kitchen specifications" and "Close to public transportation?". Each row opens its own sub-question menu with three options and a text input. After an answer, the group menu comes back and shows the answer right-aligned and truncated. Its last row is an "Others…" input. Escape in a sub-question goes back to the group.
 - While the menu is open, the button in the composer reads "Send now". It sends right away, however many questions are answered. Enter in "Others…" also sends.
 - Each highlighted phrase is a button that reopens its menu, so answers can be changed.
-- Sending shows a toast titled "Message sent" with a playful description ("Much clearer now. Too bad there’s no AI on the other end ;)"), and the component resets to the prefilled message straight away.
+- Sending shows a toast titled "Message sent" with a playful description ("Too bad there’s no AI on the other end."), and the component resets to the prefilled message straight away.
 - Stop interrupts the processing and returns to the prefilled message.
 - Keyboard: when a menu opens or its content changes, focus the row of the current answer (or the first row). Arrow keys move between rows and the input. Hovering a row focuses it, so the mouse and the keyboard share one highlight. Do not take focus when the first menu opens on its timer if the user has moved focus somewhere else. Each menu is a `role="group"` labelled by its header, and a polite live region announces "Processing".
 

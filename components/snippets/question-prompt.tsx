@@ -3,6 +3,7 @@
 import {
   type ComponentProps,
   type Dispatch,
+  Fragment,
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
@@ -35,10 +36,13 @@ type Question = ({ kind: 'choice' } & Choice) | { kind: 'group'; title: string; 
 interface Phrase {
   text: string;
   question: Question;
+  // A common noun: the sentence gives it an article, and an answer reads in lowercase.
+  noun?: boolean;
 }
 
 const rent: Phrase = {
   text: 'rent',
+  noun: true,
   question: {
     kind: 'choice',
     id: 'type',
@@ -79,8 +83,31 @@ const bedrooms: Phrase = {
 };
 
 const phrases = [rent, jakarta, bedrooms];
-const sentence = ['I’m looking for a ', rent, ' in ', jakarta, ', ', bedrooms, '.'];
-const prefilled = sentence.map((part) => (typeof part === 'string' ? part : part.text)).join('');
+const sentence = ['I’m looking for ', rent, ' in ', jakarta, ', ', bedrooms, '.'];
+
+function article(word: string) {
+  return /^[aeiou]/i.test(word) ? 'an' : 'a';
+}
+
+const prefilled = sentence
+  .map((part) => {
+    if (typeof part === 'string') return part;
+    return part.noun ? `${article(part.text)} ${part.text}` : part.text;
+  })
+  .join('');
+
+function answeredCount(question: Question, answers: Answers) {
+  if (question.kind === 'choice') return answers[question.id] ? 1 : 0;
+  const fields = question.fields.filter(({ id }) => answers[id]).length;
+  return fields + (answers.others?.trim() ? 1 : 0);
+}
+
+// An answered choice takes the phrase's place; a group keeps its words and shows a count.
+function shownText({ text, question, noun }: Phrase, answers: Answers) {
+  const answer = question.kind === 'choice' ? answers[question.id] : undefined;
+  if (!answer) return text;
+  return noun ? answer.charAt(0).toLowerCase() + answer.slice(1) : answer;
+}
 
 interface Asking {
   status: 'asking';
@@ -490,33 +517,53 @@ function QuestionMenu({ state, dispatch }: { state: Asking; dispatch: Dispatch<A
 
 function Sentence({
   activePhrase,
+  answers,
   dispatch,
 }: {
   activePhrase: number | null;
+  answers: Answers;
   dispatch: Dispatch<Action>;
 }) {
   return sentence.map((part) => {
     if (typeof part === 'string') return part;
     const index = phrases.indexOf(part);
     const active = index === activePhrase;
+    const shown = shownText(part, answers);
+    const count = answeredCount(part.question, answers);
+    const showCount = part.question.kind === 'group' && count > 0;
     return (
-      <button
-        key={part.text}
-        type="button"
-        aria-expanded={active}
-        contentEditable={false}
-        onClick={() => dispatch({ type: 'ask', phrase: index })}
-        className="-mx-px cursor-pointer rounded-[3px] select-none"
-      >
-        <span
-          className={cn(
-            'rounded-[3px] box-decoration-clone px-px py-px transition-colors',
-            active ? 'bg-cyan-800 text-white' : 'bg-cyan-600/10 text-cyan-800',
-          )}
+      <Fragment key={part.text}>
+        {part.noun && `${article(shown)} `}
+        <button
+          type="button"
+          aria-expanded={active}
+          aria-label={showCount ? `${shown}, ${count} answered` : undefined}
+          contentEditable={false}
+          onClick={() => dispatch({ type: 'ask', phrase: index })}
+          className="-mx-px cursor-pointer rounded-[3px] select-none"
         >
-          {part.text}
-        </span>
-      </button>
+          <span
+            className={cn(
+              'rounded-[3px] box-decoration-clone px-px py-px transition-colors',
+              active
+                ? 'bg-cyan-800 text-white'
+                : count > 0
+                  ? 'text-cyan-800'
+                  : 'bg-cyan-600/10 text-cyan-800',
+            )}
+          >
+            {shown}
+          </span>
+          {showCount && (
+            <span
+              aria-hidden
+              className="ml-0.5 align-[0.5em] text-[11px] leading-[0] text-cyan-800 tabular-nums"
+            >
+              +{count}
+            </span>
+          )}
+        </button>
+      </Fragment>
     );
   });
 }
@@ -538,11 +585,20 @@ function composerText(
         ),
       };
     case 'highlighted':
-      return { key: 'phrases', text: <Sentence activePhrase={null} dispatch={dispatch} /> };
+      return {
+        key: 'phrases',
+        text: <Sentence activePhrase={null} answers={{}} dispatch={dispatch} />,
+      };
     case 'asking':
-      return { key: 'phrases', text: <Sentence activePhrase={state.phrase} dispatch={dispatch} /> };
+      return {
+        key: 'phrases',
+        text: <Sentence activePhrase={state.phrase} answers={state.answers} dispatch={dispatch} />,
+      };
     case 'reviewing':
-      return { key: 'phrases', text: <Sentence activePhrase={null} dispatch={dispatch} /> };
+      return {
+        key: 'phrases',
+        text: <Sentence activePhrase={null} answers={state.answers} dispatch={dispatch} />,
+      };
     case 'sent':
       return null;
   }

@@ -60,7 +60,7 @@ const composerButtons: Record<State['status'], ComposerButton> = {
 const visible = { opacity: 1, scale: 1, filter: 'blur(0px)' };
 // The face scales on press while the button around it keeps its full hitbox.
 const buttonFaceClass =
-  'grid size-full place-items-center rounded-full transition-[scale,color,opacity] duration-150 ease-out group-active:scale-95';
+  'grid size-full place-items-center rounded-full transition-[scale,color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-active:scale-95';
 
 const buttonContentHidden = { opacity: 0, scale: 0.6, filter: 'blur(2.5px)' };
 const buttonContentTransition = { type: 'spring', bounce: 0, duration: 0.2 } as const;
@@ -172,7 +172,7 @@ function ComposerTooltip({
         <Tooltip.Positioner sideOffset={6} className="z-60">
           <Tooltip.Popup
             className={cn(
-              'flex origin-(--transform-origin) items-center gap-1.5 rounded-md bg-neutral-900 px-2 py-1 text-xs text-white transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:duration-0 data-starting-style:scale-95 data-starting-style:opacity-0',
+              'flex origin-(--transform-origin) items-center gap-1.5 rounded-md bg-neutral-900 px-2 py-1 text-xs text-white transition-[opacity,scale] duration-125 ease-[cubic-bezier(0.23,1,0.32,1)] data-ending-style:scale-97 data-ending-style:opacity-0 data-instant:duration-0 data-starting-style:scale-97 data-starting-style:opacity-0',
               // The kbd sits 4px from the top and bottom, so match that on the right.
               shortcut && 'pr-1',
             )}
@@ -259,59 +259,61 @@ export function QuestionPrompt() {
                 )}
               </AnimatePresence>
             </LockedInput>
-            <div className="mt-1.5 flex h-8 items-center justify-between">
-              <ComposerTooltip label="Attach files">
-                <button
-                  type="button"
-                  aria-label="Attach files"
-                  className="group size-8 cursor-pointer rounded-full select-none"
-                >
-                  <span
-                    className={cn(
-                      buttonFaceClass,
-                      'bg-white text-neutral-500 group-hover:text-neutral-900',
-                    )}
+            <Tooltip.Provider delay={400}>
+              <div className="mt-1.5 flex h-8 items-center justify-between">
+                <ComposerTooltip label="Attach files">
+                  <button
+                    type="button"
+                    aria-label="Attach files"
+                    className="group size-8 cursor-pointer rounded-full select-none"
                   >
-                    <Paperclip className="size-3.5 -rotate-45" />
-                  </span>
-                </button>
-              </ComposerTooltip>
-              <ComposerTooltip
-                label={button.label}
-                shortcut
-                disabled={button.icon === 'stop' || button.disabled}
-              >
-                <button
-                  type="button"
-                  aria-label={button.label}
-                  disabled={button.disabled}
-                  onClick={() => dispatch(button.action)}
-                  className="group size-8 cursor-pointer rounded-full select-none disabled:pointer-events-none"
+                    <span
+                      className={cn(
+                        buttonFaceClass,
+                        'bg-white text-neutral-500 group-hover:text-neutral-900',
+                      )}
+                    >
+                      <Paperclip className="size-3.5 -rotate-45" />
+                    </span>
+                  </button>
+                </ComposerTooltip>
+                <ComposerTooltip
+                  label={button.label}
+                  shortcut
+                  disabled={button.icon === 'stop' || button.disabled}
                 >
-                  <span
-                    className={cn(
-                      buttonFaceClass,
-                      'relative bg-cyan-800 text-white *:col-start-1 *:row-start-1 group-disabled:opacity-50',
-                      'after:absolute after:inset-0 after:rounded-full after:bg-black/5 after:opacity-0 after:transition-opacity group-hover:after:opacity-100',
-                    )}
+                  <button
+                    type="button"
+                    aria-label={button.label}
+                    disabled={button.disabled}
+                    onClick={() => dispatch(button.action)}
+                    className="group size-8 cursor-pointer rounded-full select-none disabled:pointer-events-none"
                   >
-                    <AnimatePresence initial={false}>
-                      <motion.span
-                        key={button.icon}
-                        aria-hidden
-                        initial={buttonContentHidden}
-                        animate={visible}
-                        exit={buttonContentHidden}
-                        transition={buttonContentTransition}
-                        className="flex"
-                      >
-                        {buttonIcons[button.icon]}
-                      </motion.span>
-                    </AnimatePresence>
-                  </span>
-                </button>
-              </ComposerTooltip>
-            </div>
+                    <span
+                      className={cn(
+                        buttonFaceClass,
+                        'relative bg-cyan-800 text-white *:col-start-1 *:row-start-1 group-disabled:opacity-50',
+                        'after:absolute after:inset-0 after:rounded-full after:bg-black/5 after:opacity-0 after:transition-opacity group-hover:after:opacity-100',
+                      )}
+                    >
+                      <AnimatePresence initial={false}>
+                        <motion.span
+                          key={button.icon}
+                          aria-hidden
+                          initial={buttonContentHidden}
+                          animate={visible}
+                          exit={buttonContentHidden}
+                          transition={buttonContentTransition}
+                          className="flex"
+                        >
+                          {buttonIcons[button.icon]}
+                        </motion.span>
+                      </AnimatePresence>
+                    </span>
+                  </button>
+                </ComposerTooltip>
+              </div>
+            </Tooltip.Provider>
           </div>
         </div>
       </div>

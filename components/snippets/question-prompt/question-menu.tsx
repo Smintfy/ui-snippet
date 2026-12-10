@@ -5,6 +5,7 @@ import {
   type ReactNode,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -15,6 +16,12 @@ import { cn } from '@/lib/utils';
 
 const visible = { opacity: 1, scale: 1, filter: 'blur(0px)' };
 const menuHidden = { opacity: 0, scale: 0.9, filter: 'blur(2px)' };
+const menuTransition = { type: 'spring', bounce: 0, duration: 0.25 } as const;
+// Closing outpaces opening, so Escape feels instant.
+const menuExit = {
+  ...menuHidden,
+  transition: { type: 'spring', bounce: 0, duration: 0.15 },
+} as const;
 
 const rowSteps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 const questionSteps: Record<string, 1 | -1> = { ArrowLeft: -1, ArrowRight: 1 };
@@ -228,6 +235,19 @@ export function QuestionMenu({ state, dispatch }: { state: Asking; dispatch: Dis
   const shared = { answers: state.answers, focusRow: state.focusRow, dispatch };
   // A new key per question remounts the menu, so it resets its own answer input and focus.
   const menuKey = `${state.phrase}-${state.field}`;
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Grow out of the phrase being asked about, and shrink back into it.
+  useLayoutEffect(() => {
+    const menu = ref.current!;
+    const composer = menu.closest('[data-composer]')!;
+    const phrase = composer.querySelector('[data-present=true] button[aria-expanded=true]');
+    if (!phrase) return;
+    const { left, width } = phrase.getBoundingClientRect();
+    // offsetLeft ignores the menu's own scale, unlike its bounding box.
+    const menuLeft = composer.getBoundingClientRect().left + menu.offsetLeft;
+    menu.style.transformOrigin = `${left + width / 2 - menuLeft}px 100%`;
+  }, [state.phrase]);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const by = questionSteps[event.key];
@@ -239,9 +259,11 @@ export function QuestionMenu({ state, dispatch }: { state: Asking; dispatch: Dis
 
   return (
     <motion.div
+      ref={ref}
       initial={menuHidden}
       animate={visible}
-      exit={menuHidden}
+      exit={menuExit}
+      transition={menuTransition}
       onKeyDown={onKeyDown}
       className="absolute inset-x-0 bottom-full mb-3.5 origin-bottom rounded-xl bg-white p-2 text-sm shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_8px_16px_-4px_rgba(0,0,0,0.06),0_2px_4px_-1px_rgba(0,0,0,0.04)]"
     >

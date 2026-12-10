@@ -11,7 +11,7 @@ Build an AI chat composer in this project that asks follow-up questions before i
 ## Behavior
 
 - The bottom-right button is one icon-only 32px circle that is always present and changes with the state: an arrow-up icon for Send, then a filled square for Stop while the AI works, then the arrow-up again for "Send now" while the menu is open. Give it an accessible label for each state ("Send", "Stop", "Send now").
-- Both buttons have tooltips. Send and Send now show their label with an Enter key glyph in a `kbd`. The attachment button (labelled "Attach files") shows "Attach files". Stop has no tooltip.
+- Both buttons have tooltips. Send and Send now show their label with an Enter key glyph in a `kbd`. The attachment button (labelled "Attach files") shows "Attach files". Stop has no tooltip. Put both tooltips in one provider with a 400ms delay, so that once one is open, the other opens instantly with no animation.
 - The message is a focusable `contentEditable` `role="textbox"` with `aria-readonly`. A native `beforeinput` listener cancels every edit (React's `onBeforeInput` misses deletions). Use `inputMode="none"` so phones do not open a keyboard, turn off spellcheck, mark the phrase buttons `contentEditable={false}`, and blur on `compositionstart`, because IME composition can write before `beforeinput` is cancelled. Enter in the message presses the button when it shows the arrow (Send or Send now) and does nothing during Stop. Each state change swaps the message's layer, and removing the old layer would drop the caret to the start. So when the new layer mounts, move the caret into it at the same character offset. If that offset falls inside a phrase button, snap to the nearer edge. Set an explicit caret color, because the shimmer's text is transparent.
 - Pressing Send turns the arrow into the stop square and renders the message with a text shimmer for about 1s. Then all three phrases get the soft highlight. About 0.7s later the menu opens for the first phrase, and that phrase switches to the bold highlight.
 - "rent" asks "What kind of place are you looking for?" (Apartment, House, Kost (boarding room)). "jakarta" asks "Which area of Jakarta?" (Central, North, South, East and West Jakarta: all five cities). A click on an option, or Enter in the text input, answers the question and moves to the next unanswered phrase after it (never back to one the user skipped), or to the group when none is left.
@@ -28,12 +28,13 @@ Build an AI chat composer in this project that asks follow-up questions before i
 
 ## Motion
 
-Use one spring for everything: no bounce, about 0.3s. Nothing translates. Every element enters by scaling up from slightly smaller to full size while it fades in and unblurs, and leaves by scaling back down while it fades out and blurs.
+Use one spring for everything unless noted: no bounce, about 0.3s. Nothing translates. Every element enters by scaling up from slightly smaller to full size while it fades in and unblurs, and leaves by scaling back down while it fades out and blurs.
 
 - The message cross-fades in place (opacity only) between its own states, so the text never moves. Clearing it after a send and refilling it use the shared exit and enter instead: 0.98 scale from the left edge, with a 2px blur. Pick the variant through `AnimatePresence`'s `custom`, because a leaving element no longer gets new props.
 - The button never remounts. When its icon changes, the old and new icon cross-fade in place, scaling between 0.6 and 1 with a 2.5px blur, on a faster spring (no bounce, about 0.2s). Send and Send now share the arrow, so switching between them does not animate.
-- Both composer buttons press down to 0.95 scale (about 150ms, ease-out). Scale an inner face, not the button itself, so the hitbox keeps its full 32px while pressed. On hover, the Send button gets a 5% black overlay, and the ghost attachment button only darkens its icon to the foreground color.
-- The menu scales from 0.9 with a 2px blur. Its transform origin is the bottom.
+- Both composer buttons press down to 0.95 scale (about 150ms, with a strong ease-out: `cubic-bezier(0.23, 1, 0.32, 1)`). Scale an inner face, not the button itself, so the hitbox keeps its full 32px while pressed. On hover, the Send button gets a 5% black overlay, and the ghost attachment button only darkens its icon to the foreground color.
+- The menu scales from 0.9 with a 2px blur, on a quicker spring: about 0.25s to open and 0.15s to close, so Escape feels instant. Its transform origin is the bottom edge, under the center of the phrase it asks about, so it grows out of that phrase and shrinks back into it.
+- Tooltips fade in and scale from 0.97 over 125ms with the same strong ease-out, from their trigger.
 - When the menu switches to another question, the new content replaces the old instantly, with no transition, and the height changes with it. Menus can have any number of rows.
 - The highlight colors change instantly, with no transition. The shimmer, the plain text and the highlighted text use the same font metrics, so the text does not reflow between states.
 

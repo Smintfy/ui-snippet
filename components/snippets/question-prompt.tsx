@@ -293,7 +293,7 @@ function RowNumber({ number }: { number: number }) {
   return (
     <span
       aria-hidden
-      className="grid size-5 shrink-0 place-items-center rounded-[4px] bg-[#f4f4f4] text-xs text-neutral-500 tabular-nums group-focus-within:bg-cyan-600 group-focus-within:text-white"
+      className="grid size-5 shrink-0 place-items-center rounded-[4px] bg-[#f4f4f4] text-xs text-neutral-500 tabular-nums group-focus-within:bg-cyan-800 group-focus-within:text-white"
     >
       {number}
     </span>

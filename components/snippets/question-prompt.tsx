@@ -195,22 +195,6 @@ function reducer(state: State, action: Action): State {
   }
 }
 
-function composeMessage(answers: Answers) {
-  const answeredSpecs = [
-    answers.bathrooms &&
-      `${answers.bathrooms} ${answers.bathrooms === '1' ? 'bathroom' : 'bathrooms'}`,
-    answers.kitchen?.toLowerCase().replace(', ', ' and '),
-    answers.transport &&
-      (answers.transport === 'Yes'
-        ? 'close to public transportation'
-        : answers.transport.toLowerCase()),
-    answers.others?.trim(),
-  ].filter(Boolean);
-  const kind = answers.type?.toLowerCase() ?? rent.text;
-  const specs = [bedrooms.text, ...answeredSpecs].join(', ');
-  return `I’m looking for ${/^[aeiou]/.test(kind) ? 'an' : 'a'} ${kind} in ${answers.area ?? jakarta.text}, ${specs}.`;
-}
-
 const visible = { opacity: 1, scale: 1, filter: 'blur(0px)' };
 const buttonContentHidden = { opacity: 0, scale: 0.95, filter: 'blur(2.5px)' };
 
@@ -499,7 +483,9 @@ export function QuestionPrompt() {
 
   function dispatch(action: Action) {
     if (action.type === 'submit' && state.status === 'asking') {
-      toast.message('Message sent', { description: composeMessage(state.answers) });
+      toast.message('Message sent', {
+        description: 'Much clearer now. Too bad there’s no AI on the other end ;)',
+      });
     }
     applyAction(action);
   }

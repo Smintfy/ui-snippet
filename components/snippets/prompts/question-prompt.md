@@ -1,4 +1,4 @@
-Build an AI chat composer in this project that asks follow-up questions before it sends. The composer holds a vague, prefilled message. When the user presses Send, the text shimmers while it "processes", the ambiguous phrases get highlighted, and a small menu above the composer asks about each phrase in turn. The answers become a specific message. Sending shows it in a toast and resets the demo.
+Build an AI chat composer in this project that asks follow-up questions before it sends. The composer holds a vague, prefilled message. When the user presses Send, the text shimmers while it "processes", the ambiguous phrases get highlighted, and a small menu above the composer asks about each phrase in turn. Sending shows a toast and resets the demo.
 
 ## Layout
 
@@ -14,9 +14,9 @@ Build an AI chat composer in this project that asks follow-up questions before i
 - Pressing Send turns the button into Stop and renders the message with a text shimmer for about 1s. Then all three phrases get the soft highlight. About 0.7s later the menu opens for the first phrase, and that phrase switches to the bold highlight.
 - "rent" asks "What kind of rent are you looking for?" (Apartment, House, Shared / Kost). "jakarta" asks "Which area of Jakarta?" (South, East, West Jakarta). A click on an option, or Enter in the text input, answers the question and moves to the next unanswered phrase.
 - "2 bedrooms" opens a group menu, "Any other specifications?". Its rows are "Number of bathrooms", "Kitchen specifications" and "Close to public transportation?". Each row opens its own sub-question menu with three options and a text input. After an answer, the group menu comes back and shows the answer right-aligned and truncated. Its last row is an "Others…" input. Escape in a sub-question goes back to the group.
-- While the menu is open, the button in the composer reads "Send now". It sends the message right away, as it stands: answered phrases use their answers, and unanswered ones keep the original words. With no answers at all, the original message is sent unchanged. Enter in "Others…" also sends.
+- While the menu is open, the button in the composer reads "Send now". It sends right away, however many questions are answered. Enter in "Others…" also sends.
 - Each highlighted phrase is a button that reopens its menu, so answers can be changed.
-- Sending shows a toast titled "Message sent" whose description is the composed message, and the component resets to the prefilled message straight away. Build the message from the answers in one function, in the shape of the original sentence, for example "I’m looking for an apartment in South Jakarta, 2 bedrooms, 1 bathroom, microwave and electric stove, close to public transportation."
+- Sending shows a toast titled "Message sent" with a playful description ("Much clearer now. Too bad there’s no AI on the other end ;)"), and the component resets to the prefilled message straight away.
 - Stop interrupts the processing and returns to the prefilled message.
 - Keyboard: when a menu opens or its content changes, focus the row of the current answer (or the first row). Arrow keys move between rows and the input. Hovering a row focuses it, so the mouse and the keyboard share one highlight. Do not take focus when the first menu opens on its timer if the user has moved focus somewhere else. Each menu is a `role="group"` labelled by its header, and a polite live region announces "Processing".
 

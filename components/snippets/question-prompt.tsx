@@ -228,8 +228,7 @@ const buttonFaceClass =
 
 const buttonContentHidden = { opacity: 0, scale: 0.6, filter: 'blur(2.5px)' };
 
-const menuHidden = { opacity: 0, scale: 0.95, filter: 'blur(2px)' };
-const menuContentHidden = { opacity: 0, scale: 0.98, filter: 'blur(2px)' };
+const menuHidden = { opacity: 0, scale: 0.9, filter: 'blur(2px)' };
 
 const rowSteps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 const questionSteps: Record<string, 1 | -1> = { ArrowLeft: -1, ArrowRight: 1 };
@@ -255,8 +254,6 @@ function MenuPanel({
   // A pending digit pick belongs to this panel; drop it once the panel starts leaving.
   useEffect(() => () => clearTimeout(pickTimer.current), [isPresent]);
 
-  // isPresent is a dependency because reopening a panel before its exit finishes revives it
-  // instead of remounting it.
   useEffect(() => {
     if (!isPresent) return;
     const panel = ref.current!;
@@ -451,6 +448,8 @@ function GroupMenu({
 function QuestionMenu({ state, dispatch }: { state: Asking; dispatch: Dispatch<Action> }) {
   const { question } = phrases[state.phrase];
   const shared = { answers: state.answers, focusRow: state.focusRow, dispatch };
+  // A new key per question remounts the menu, so it resets its own answer input and focus.
+  const menuKey = `${state.phrase}-${state.field}`;
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const by = questionSteps[event.key];
@@ -466,29 +465,20 @@ function QuestionMenu({ state, dispatch }: { state: Asking; dispatch: Dispatch<A
       animate={visible}
       exit={menuHidden}
       onKeyDown={onKeyDown}
-      className="absolute inset-x-0 bottom-full mb-3.5 origin-bottom overflow-hidden rounded-xl bg-white p-2 text-sm shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_8px_16px_-4px_rgba(0,0,0,0.06),0_2px_4px_-1px_rgba(0,0,0,0.04)]"
+      className="absolute inset-x-0 bottom-full mb-3.5 origin-bottom rounded-xl bg-white p-2 text-sm shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_8px_16px_-4px_rgba(0,0,0,0.06),0_2px_4px_-1px_rgba(0,0,0,0.04)]"
     >
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.div
-          key={`${state.phrase}-${state.field}`}
-          initial={menuContentHidden}
-          animate={visible}
-          exit={menuContentHidden}
-          className="origin-top-left"
-        >
-          {question.kind === 'choice' ? (
-            <ChoiceMenu choice={question} {...shared} />
-          ) : state.field === null ? (
-            <GroupMenu group={question} {...shared} />
-          ) : (
-            <ChoiceMenu
-              choice={question.fields[state.field]}
-              onBack={() => dispatch({ type: 'openField', field: null })}
-              {...shared}
-            />
-          )}
-        </motion.div>
-      </AnimatePresence>
+      {question.kind === 'choice' ? (
+        <ChoiceMenu key={menuKey} choice={question} {...shared} />
+      ) : state.field === null ? (
+        <GroupMenu key={menuKey} group={question} {...shared} />
+      ) : (
+        <ChoiceMenu
+          key={menuKey}
+          choice={question.fields[state.field]}
+          onBack={() => dispatch({ type: 'openField', field: null })}
+          {...shared}
+        />
+      )}
     </motion.div>
   );
 }

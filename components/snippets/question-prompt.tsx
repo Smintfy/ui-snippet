@@ -227,6 +227,7 @@ const buttonFaceClass =
   'grid size-full place-items-center rounded-full transition-[scale,color,opacity] duration-150 ease-out group-active:scale-95';
 
 const buttonContentHidden = { opacity: 0, scale: 0.6, filter: 'blur(2.5px)' };
+const buttonContentTransition = { type: 'spring', bounce: 0, duration: 0.2 } as const;
 
 const menuHidden = { opacity: 0, scale: 0.9, filter: 'blur(2px)' };
 
@@ -794,6 +795,7 @@ export function QuestionPrompt() {
                         initial={buttonContentHidden}
                         animate={visible}
                         exit={buttonContentHidden}
+                        transition={buttonContentTransition}
                         className="flex"
                       >
                         {buttonIcons[button.icon]}

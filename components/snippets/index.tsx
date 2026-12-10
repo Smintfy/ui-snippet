@@ -1,9 +1,9 @@
+import { FamilyStyleOTP } from './family-style-otp/family-style-otp';
+import { QuestionPrompt } from './question-prompt/question-prompt';
+import { ImagePreview } from './image-preview/image-preview';
 import type { ComponentType, ReactNode } from 'react';
-import { FamilyStyleOTP } from './family-style-otp';
-import { QuestionPrompt } from './question-prompt';
-import { ImagePreview } from './image-preview';
-import { MultiStep } from './multi-step';
-import { FruitSpin } from './fruit-spin';
+import { MultiStep } from './multi-step/multi-step';
+import { FruitSpin } from './fruit-spin/fruit-spin';
 
 export interface Snippet {
   slug: string;

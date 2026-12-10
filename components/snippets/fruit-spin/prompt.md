@@ -30,7 +30,7 @@ Build this with this project's own stack, components and design tokens. The orig
 ## Reference
 
 The original source is the ground truth for exact values (colors, timings, sizes):
-https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/fruit-spin.tsx
+https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/fruit-spin/fruit-spin.tsx
 
 It imports two small local helpers. Inline them or use the project's equivalents:
 - `cn` (clsx and tailwind-merge): https://raw.githubusercontent.com/Smintfy/snippet/main/lib/utils.ts

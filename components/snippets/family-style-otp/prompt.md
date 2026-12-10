@@ -32,7 +32,7 @@ Build this with this project's own stack, components and design tokens. The orig
 ## Reference
 
 The original source is the ground truth for exact values (timings, colors, sizes):
-https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/family-style-otp.tsx
+https://raw.githubusercontent.com/Smintfy/snippet/main/components/snippets/family-style-otp/family-style-otp.tsx
 
 It imports one small local helper. Inline it or use the project's equivalent:
 - `cn` (clsx and tailwind-merge): https://raw.githubusercontent.com/Smintfy/snippet/main/lib/utils.ts

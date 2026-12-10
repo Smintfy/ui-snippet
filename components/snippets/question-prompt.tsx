@@ -530,7 +530,7 @@ export function QuestionPrompt() {
                 aria-label="Attach file"
                 className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-white text-neutral-500 select-none"
               >
-                <Paperclip className="size-3.5 -rotate-45" />
+                <Paperclip className="size-4 -rotate-45" />
               </button>
               <div className="grid *:col-start-1 *:row-start-1 *:justify-self-end">
                 <AnimatePresence initial={false}>
@@ -558,7 +558,7 @@ export function QuestionPrompt() {
                       onClick={() => dispatch({ type: 'reset' })}
                       className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-white text-neutral-500 select-none"
                     >
-                      <RotateCcw className="size-3.5" />
+                      <RotateCcw className="size-4" />
                     </motion.button>
                   )}
                 </AnimatePresence>

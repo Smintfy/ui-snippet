@@ -474,7 +474,7 @@ function QuestionMenu({ state, dispatch }: { state: Asking; dispatch: Dispatch<A
           initial={menuContentHidden}
           animate={visible}
           exit={menuContentHidden}
-          className="origin-bottom"
+          className="origin-top-left"
         >
           {question.kind === 'choice' ? (
             <ChoiceMenu choice={question} {...shared} />

@@ -11,8 +11,8 @@ import {
   useState,
 } from 'react';
 import { AnimatePresence, motion, MotionConfig, useIsPresent } from 'motion/react';
+import { Paperclip, RotateCcw, Square } from 'lucide-react';
 import { TextShimmer } from '@/components/ui/text-shimmer';
-import { Paperclip, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type AnswerKey = 'type' | 'area' | 'bathrooms' | 'kitchen' | 'transport';
@@ -106,9 +106,35 @@ const timedTransitions: Partial<Record<State['status'], { delay: number; action:
   highlighted: { delay: 700, action: { type: 'ask', phrase: 0 } },
 };
 
-const sendButtons: Partial<Record<State['status'], { label: string; action: Action }>> = {
-  idle: { label: 'Send', action: { type: 'send' } },
-  asking: { label: 'Send now', action: { type: 'submit' } },
+interface ComposerButton {
+  label: string;
+  action: Action;
+  icon?: ReactNode;
+  className: string;
+}
+
+const pillButtonClass =
+  'h-8 rounded-full bg-cyan-800 px-3 text-[13px] font-medium whitespace-nowrap text-white';
+const iconButtonClass = 'flex size-8 items-center justify-center rounded-full';
+
+const stopButton: ComposerButton = {
+  label: 'Stop',
+  action: { type: 'reset' },
+  icon: <Square className="size-4 fill-current" />,
+  className: cn(iconButtonClass, 'bg-cyan-800 text-white'),
+};
+
+const composerButtons: Record<State['status'], ComposerButton> = {
+  idle: { label: 'Send', action: { type: 'send' }, className: pillButtonClass },
+  processing: stopButton,
+  highlighted: stopButton,
+  asking: { label: 'Send now', action: { type: 'submit' }, className: pillButtonClass },
+  sent: {
+    label: 'Replay',
+    action: { type: 'reset' },
+    icon: <RotateCcw className="size-4" />,
+    className: cn(iconButtonClass, 'bg-white text-neutral-500'),
+  },
 };
 
 const announcements: Partial<Record<State['status'], string>> = {
@@ -471,7 +497,7 @@ export function QuestionPrompt() {
     return () => clearTimeout(timer);
   }, [state.status]);
 
-  const sendButton = sendButtons[state.status];
+  const button = composerButtons[state.status];
   const message = state.status === 'sent' ? composeMessage(state.answers) : null;
   const composer = composerText(state, dispatch);
 
@@ -538,33 +564,18 @@ export function QuestionPrompt() {
               </button>
               <div className="grid *:col-start-1 *:row-start-1 *:justify-self-end">
                 <AnimatePresence initial={false}>
-                  {sendButton && (
-                    <motion.button
-                      key={sendButton.label}
-                      type="button"
-                      initial={buttonHidden}
-                      animate={visible}
-                      exit={buttonHidden}
-                      onClick={() => dispatch(sendButton.action)}
-                      className="h-8 cursor-pointer rounded-full bg-cyan-800 px-3 text-[13px] font-medium whitespace-nowrap text-white select-none"
-                    >
-                      {sendButton.label}
-                    </motion.button>
-                  )}
-                  {state.status === 'sent' && (
-                    <motion.button
-                      key="replay"
-                      type="button"
-                      aria-label="Replay"
-                      initial={buttonHidden}
-                      animate={visible}
-                      exit={buttonHidden}
-                      onClick={() => dispatch({ type: 'reset' })}
-                      className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-white text-neutral-500 select-none"
-                    >
-                      <RotateCcw className="size-4" />
-                    </motion.button>
-                  )}
+                  <motion.button
+                    key={button.label}
+                    type="button"
+                    aria-label={button.icon ? button.label : undefined}
+                    initial={buttonHidden}
+                    animate={visible}
+                    exit={buttonHidden}
+                    onClick={() => dispatch(button.action)}
+                    className={cn('cursor-pointer select-none', button.className)}
+                  >
+                    {button.icon ?? button.label}
+                  </motion.button>
                 </AnimatePresence>
               </div>
             </div>

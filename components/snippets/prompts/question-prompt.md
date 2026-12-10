@@ -11,20 +11,21 @@ Build an AI chat composer in this project that asks follow-up questions before i
 
 ## Behavior
 
-- Pressing Send hides the button and renders the message with a text shimmer for about 1s. Then all three phrases get the soft highlight. About 0.7s later the menu opens for the first phrase, and that phrase switches to the bold highlight.
+- The bottom-right button is always present and changes with the state: Send, then a round icon-only Stop button (a filled square) while the AI works, then "Send now" while the menu is open, then Replay.
+- Pressing Send turns the button into Stop and renders the message with a text shimmer for about 1s. Then all three phrases get the soft highlight. About 0.7s later the menu opens for the first phrase, and that phrase switches to the bold highlight.
 - "rent" asks "What kind of rent are you looking for?" (Apartment, House, Shared / Kost). "jakarta" asks "Which area of Jakarta?" (South, East, West Jakarta). A click on an option, or Enter in the text input, answers the question and moves to the next unanswered phrase.
 - "2 bedrooms" opens a group menu, "Any other specifications?". Its rows are "Number of bathrooms", "Kitchen specifications" and "Close to public transportation?". Each row opens its own sub-question menu with three options and a text input. After an answer, the group menu comes back and shows the answer right-aligned and truncated. Its last row is an "Others…" input. Escape in a sub-question goes back to the group.
 - While the menu is open, the button in the composer reads "Send now". It sends the message right away, as it stands: answered phrases use their answers, and unanswered ones keep the original words. With no answers at all, the original message is sent unchanged. Enter in "Others…" also sends.
 - Each highlighted phrase is a button that reopens its menu, so answers can be changed.
 - The sent message is one sentence plus a bulleted list, for example "I’m looking for an apartment in South Jakarta." followed by "Specifications:" with "2 bedrooms", "1 bathroom", "microwave and electric stove" and "close to public transportation". Build it from the answers in one function.
-- Replay returns to the prefilled message.
+- Stop interrupts the processing and returns to the prefilled message. So does Replay.
 - Keyboard: when a menu opens or its content changes, focus the row of the current answer (or the first row). Arrow keys move between rows and the input. Hovering a row focuses it, so the mouse and the keyboard share one highlight. Do not take focus when the first menu opens on its timer if the user has moved focus somewhere else. Each menu is a `role="group"` labelled by its header, and a polite live region announces "Processing" and "Message sent".
 
 ## Motion
 
 Use one spring for everything: no bounce, about 0.3s.
 
-- Send, Send now and Replay enter and leave with a fade, a slight scale (0.9) and a 2px blur.
+- When the button changes, the old and new buttons cross-fade in place, with a slight scale (0.9) and a 2px blur.
 - The menu enters from slightly below (6px), at 0.98 scale and with a 2px blur. Its transform origin is the bottom. It leaves the same way.
 - When the menu switches to another question, cross-fade the old and new content with a 2px blur. Keep every menu at three rows plus the input, so the menu height never changes.
 - The highlight colors transition. The shimmer, the plain text and the highlighted text use the same font metrics, so the text does not reflow between states.

@@ -209,6 +209,8 @@ const menuHidden = { opacity: 0, scale: 0.95, filter: 'blur(2px)' };
 const menuContentHidden = { opacity: 0, scale: 0.98, filter: 'blur(2px)' };
 
 const arrowSteps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
+// How long a digit-picked row shows as focused before the menu moves on.
+const shortcutPickDelay = 200;
 
 function MenuPanel({
   title,
@@ -224,6 +226,10 @@ function MenuPanel({
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const isPresent = useIsPresent();
+  const pickTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  // A pending digit pick belongs to this panel; drop it once the panel starts leaving.
+  useEffect(() => () => clearTimeout(pickTimer.current), [isPresent]);
 
   // isPresent is a dependency because reopening a panel before its exit finishes revives it
   // instead of remounting it.
@@ -257,7 +263,10 @@ function MenuPanel({
     // Cancelling the keydown also keeps the digit out of the input it focuses.
     event.preventDefault();
     shortcut.focus({ preventScroll: true });
-    if (shortcut instanceof HTMLButtonElement) shortcut.click();
+    clearTimeout(pickTimer.current);
+    if (shortcut instanceof HTMLButtonElement) {
+      pickTimer.current = setTimeout(() => shortcut.click(), shortcutPickDelay);
+    }
   }
 
   return (

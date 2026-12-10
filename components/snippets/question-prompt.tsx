@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  type ComponentProps,
   type Dispatch,
   type KeyboardEvent,
   type ReactElement,
@@ -242,12 +243,21 @@ function MenuPanel({
       onBack?.();
       return;
     }
-    const step = arrowSteps[event.key];
-    if (!step) return;
-    event.preventDefault();
     const rows = [...event.currentTarget.querySelectorAll<HTMLElement>('button, input')];
-    const current = rows.findIndex((row) => row === document.activeElement);
-    rows[Math.min(Math.max(current + step, 0), rows.length - 1)].focus({ preventScroll: true });
+    const step = arrowSteps[event.key];
+    if (step) {
+      event.preventDefault();
+      const current = rows.findIndex((row) => row === document.activeElement);
+      rows[Math.min(Math.max(current + step, 0), rows.length - 1)].focus({ preventScroll: true });
+      return;
+    }
+    const typing = event.target instanceof HTMLInputElement;
+    const shortcut = rows[Number(event.key) - 1];
+    if (typing || !shortcut || event.metaKey || event.ctrlKey || event.altKey) return;
+    // Cancelling the keydown also keeps the digit out of the input it focuses.
+    event.preventDefault();
+    shortcut.focus({ preventScroll: true });
+    if (shortcut instanceof HTMLButtonElement) shortcut.click();
   }
 
   return (
@@ -267,21 +277,55 @@ function MenuPanel({
   );
 }
 
-function MenuRow({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+const menuRowClass =
+  'group flex h-8 items-center gap-2 rounded-md px-1.5 outline-none focus-within:bg-cyan-600/5';
+
+function RowNumber({ number }: { number: number }) {
+  return (
+    <span
+      aria-hidden
+      className="grid size-5 shrink-0 place-items-center rounded-[4px] bg-[#f4f4f4] text-xs text-neutral-500 tabular-nums group-focus-within:bg-cyan-600 group-focus-within:text-white"
+    >
+      {number}
+    </span>
+  );
+}
+
+function MenuRow({
+  number,
+  onClick,
+  children,
+}: {
+  number: number;
+  onClick: () => void;
+  children: ReactNode;
+}) {
   return (
     <button
       type="button"
+      aria-keyshortcuts={String(number)}
       onClick={onClick}
       onPointerMove={(event) => event.currentTarget.focus({ preventScroll: true })}
-      className="flex h-8 cursor-pointer items-center rounded-md px-1.5 text-left outline-none select-none focus:bg-[#f4f4f4]"
+      className={cn(menuRowClass, 'cursor-pointer text-left select-none focus:text-cyan-800')}
     >
+      <RowNumber number={number} />
       {children}
     </button>
   );
 }
 
-const menuInputClass =
-  'h-8 rounded-md bg-transparent px-1.5 outline-none placeholder:text-neutral-400';
+function MenuInput({ number, ...props }: { number: number } & ComponentProps<'input'>) {
+  return (
+    <label className={cn(menuRowClass, 'cursor-text')}>
+      <RowNumber number={number} />
+      <input
+        aria-keyshortcuts={String(number)}
+        className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-neutral-400"
+        {...props}
+      />
+    </label>
+  );
+}
 
 function consumeEnter(event: KeyboardEvent<HTMLInputElement>) {
   if (event.key !== 'Enter' || event.nativeEvent.isComposing) return false;
@@ -308,12 +352,17 @@ function ChoiceMenu({
 
   return (
     <MenuPanel title={choice.title} focusRow={focusRow} onBack={onBack}>
-      {choice.options.map((option) => (
-        <MenuRow key={option} onClick={() => dispatch({ type: 'answer', value: option })}>
+      {choice.options.map((option, index) => (
+        <MenuRow
+          key={option}
+          number={index + 1}
+          onClick={() => dispatch({ type: 'answer', value: option })}
+        >
           {option}
         </MenuRow>
       ))}
-      <input
+      <MenuInput
+        number={choice.options.length + 1}
         value={custom}
         onChange={(event) => setCustom(event.target.value)}
         onKeyDown={(event) => {
@@ -322,7 +371,6 @@ function ChoiceMenu({
         }}
         placeholder="Enter your own answer…"
         aria-label="Your own answer"
-        className={menuInputClass}
       />
     </MenuPanel>
   );
@@ -342,14 +390,19 @@ function GroupMenu({
   return (
     <MenuPanel title={group.title} focusRow={focusRow}>
       {group.fields.map((field, index) => (
-        <MenuRow key={field.id} onClick={() => dispatch({ type: 'openField', field: index })}>
+        <MenuRow
+          key={field.id}
+          number={index + 1}
+          onClick={() => dispatch({ type: 'openField', field: index })}
+        >
           <span className="truncate">{field.title}</span>
           <span className="ml-auto max-w-40 shrink-0 truncate pl-4 text-neutral-500">
             {answers[field.id]}
           </span>
         </MenuRow>
       ))}
-      <input
+      <MenuInput
+        number={group.fields.length + 1}
         value={answers.others ?? ''}
         onChange={(event) => dispatch({ type: 'setOthers', value: event.target.value })}
         onKeyDown={(event) => {
@@ -357,7 +410,6 @@ function GroupMenu({
         }}
         placeholder="Others…"
         aria-label="Other specifications"
-        className={menuInputClass}
       />
     </MenuPanel>
   );

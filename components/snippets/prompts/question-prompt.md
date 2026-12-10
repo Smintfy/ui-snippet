@@ -4,7 +4,7 @@ Build an AI chat composer in this project that asks follow-up questions before i
 
 - The composer is a light gray (`#f4f4f4`) rounded box. The message text sits at the top. A bottom row holds a round white attachment button (a paperclip icon) on the left and a round cyan Send button with an arrow-up icon on the right.
 - The prefilled message is "I’m looking for a rent in jakarta, 2 bedrooms." It is a mock: the message can take focus and a caret like an input, but it cannot be typed into or deleted. Its ambiguous phrases are "rent", "jakarta" and "2 bedrooms".
-- The menu floats above the composer, with the same width. It is white with rounded corners and a layered box-shadow whose first layer is a 1px ring (no CSS border). It has a small gray question header, three option rows, and a last row that is a text input ("Enter your own answer…"). The focused or hovered row gets the `#f4f4f4` background.
+- The menu floats above the composer, with the same width. It is white with rounded corners and a layered box-shadow whose first layer is a 1px ring (no CSS border). It has a small gray question header, three option rows, and a last row that is a text input ("Enter your own answer…"). Every row, the input row too, starts with a 20px number badge (1–4): `#f4f4f4` with `neutral-500` digits. The focused or hovered row gets a `cyan-600` 5% background, its badge turns solid `cyan-600` with white digits, and its label turns `cyan-800`.
 - Use one accent color (Tailwind `cyan-800`) for the Send button, for the bold highlight background (white text), and for the text on the soft highlight. The soft highlight background is `cyan-600` at 10% opacity. Highlights hug the words with a small radius and 1px of padding.
 - Reserve a fixed height for the whole component and pin the composer to the bottom. Position the menu absolutely above the composer, so that nothing moves when the menu appears.
 
@@ -20,7 +20,7 @@ Build an AI chat composer in this project that asks follow-up questions before i
 - Each highlighted phrase is a button that reopens its menu, so answers can be changed.
 - Sending shows a toast titled "Message sent" with a playful description ("Too bad there’s no AI on the other end."), and the component resets to the prefilled message straight away.
 - Stop interrupts the processing and returns to the prefilled message.
-- Keyboard: when a menu opens or its content changes, focus the row of the current answer (or the first row). Arrow keys move between rows and the input. Hovering a row focuses it, so the mouse and the keyboard share one highlight. Do not take focus when the first menu opens on its timer if the user has moved focus somewhere else. Each menu is a `role="group"` labelled by its header, and a polite live region announces "Processing".
+- Keyboard: when a menu opens or its content changes, focus the row of the current answer (or the first row). Arrow keys move between rows and the input. A digit key picks that row: 1–3 answer (or open a group field) and 4 focuses the input without typing the digit. Digits typed inside an input stay text. Give each row `aria-keyshortcuts`. Hovering a row focuses it, so the mouse and the keyboard share one highlight. Do not take focus when the first menu opens on its timer if the user has moved focus somewhere else. Each menu is a `role="group"` labelled by its header, and a polite live region announces "Processing".
 
 ## Motion
 

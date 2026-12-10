@@ -266,9 +266,9 @@ function MenuPanel({
       aria-labelledby={titleId}
       inert={!isPresent}
       onKeyDown={onKeyDown}
-      className="flex flex-col gap-0.5"
+      className="flex flex-col gap-px"
     >
-      <p id={titleId} className="flex h-7 items-center px-1.5 text-neutral-500">
+      <p id={titleId} className="flex h-7 items-center px-1.5 text-[13px] text-neutral-500">
         {title}
       </p>
       {children}
@@ -282,7 +282,7 @@ function MenuRow({ onClick, children }: { onClick: () => void; children: ReactNo
       type="button"
       onClick={onClick}
       onPointerMove={(event) => event.currentTarget.focus({ preventScroll: true })}
-      className="flex h-7 cursor-pointer items-center rounded-md px-1.5 text-left outline-none select-none focus:bg-[#f4f4f4]"
+      className="flex h-8 cursor-pointer items-center rounded-md px-1.5 text-left outline-none select-none focus:bg-[#f4f4f4]"
     >
       {children}
     </button>
@@ -290,7 +290,7 @@ function MenuRow({ onClick, children }: { onClick: () => void; children: ReactNo
 }
 
 const menuInputClass =
-  'h-7 rounded-md bg-transparent px-1.5 outline-none placeholder:text-neutral-400';
+  'h-8 rounded-md bg-transparent px-1.5 outline-none placeholder:text-neutral-400';
 
 function consumeEnter(event: KeyboardEvent<HTMLInputElement>) {
   if (event.key !== 'Enter' || event.nativeEvent.isComposing) return false;
@@ -446,7 +446,7 @@ function composerText(state: State, dispatch: Dispatch<Action>): { key: string; 
     case 'processing':
       return {
         key: 'processing',
-        text: <TextShimmer className="text-sm leading-6">{prefilled}</TextShimmer>,
+        text: <TextShimmer className="text-[15px] leading-6">{prefilled}</TextShimmer>,
       };
     case 'highlighted':
       return { key: 'phrases', text: <Sentence activePhrase={null} dispatch={dispatch} /> };
@@ -511,7 +511,7 @@ export function QuestionPrompt() {
               <QuestionMenu key="menu" state={state} dispatch={dispatch} />
             )}
           </AnimatePresence>
-          <div className="rounded-xl bg-[#f4f4f4] p-3.5 text-sm leading-6">
+          <div className="rounded-xl bg-[#f4f4f4] p-3.5 text-[15px] leading-6">
             <div className="grid min-h-12 *:col-start-1 *:row-start-1">
               <AnimatePresence initial={false}>
                 <motion.div
@@ -528,7 +528,7 @@ export function QuestionPrompt() {
               <button
                 type="button"
                 aria-label="Attach file"
-                className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-white text-neutral-500 select-none"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-white text-neutral-500 select-none"
               >
                 <Paperclip className="size-3.5 -rotate-45" />
               </button>
@@ -542,7 +542,7 @@ export function QuestionPrompt() {
                       animate={visible}
                       exit={buttonHidden}
                       onClick={() => dispatch(sendButton.action)}
-                      className="h-7.5 cursor-pointer rounded-full bg-cyan-800 px-3 text-[13px] font-medium whitespace-nowrap text-white select-none"
+                      className="h-8 cursor-pointer rounded-full bg-cyan-800 px-3 text-[13px] font-medium whitespace-nowrap text-white select-none"
                     >
                       {sendButton.label}
                     </motion.button>
@@ -556,7 +556,7 @@ export function QuestionPrompt() {
                       animate={visible}
                       exit={buttonHidden}
                       onClick={() => dispatch({ type: 'reset' })}
-                      className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-white text-neutral-500 select-none"
+                      className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-white text-neutral-500 select-none"
                     >
                       <RotateCcw className="size-3.5" />
                     </motion.button>
